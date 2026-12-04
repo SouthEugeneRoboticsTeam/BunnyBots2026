@@ -1,11 +1,9 @@
-package frc.robot
+package org.sert2521.bunnybots2026
 
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
 import edu.wpi.first.wpilibj2.command.button.Trigger
-import frc.robot.Constants.OperatorConstants
-import frc.robot.commands.Autos
-import frc.robot.commands.ExampleCommand
-import frc.robot.subsystems.ExampleSubsystem
+import org.sert2521.bunnybots2026.commands.Autos
+import org.sert2521.bunnybots2026.commands.ExampleCommand
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -22,7 +20,7 @@ object RobotContainer
 {
     // Replace with CommandPS4Controller or CommandJoystick if needed
     private val driverController = CommandXboxController(OperatorConstants.DRIVER_CONTROLLER_PORT)
-        
+
     init
     {
         configureBindings()
@@ -32,7 +30,7 @@ object RobotContainer
 
     /**
      * Use this method to define your `trigger->command` mappings. Triggers can be created via the
-     * [Trigger] constructor that takes a [BooleanSupplier][java.util.function.BooleanSupplier]
+     * [edu.wpi.first.wpilibj2.command.button.Trigger] constructor that takes a [BooleanSupplier][java.util.function.BooleanSupplier]
      * with an arbitrary predicate, or via the named factories in [GenericHID][edu.wpi.first.wpilibj2.command.button.CommandGenericHID]
      * subclasses such for [Xbox][CommandXboxController]/[PS4][edu.wpi.first.wpilibj2.command.button.CommandPS4Controller]
      * controllers or [Flight joysticks][edu.wpi.first.wpilibj2.command.button.CommandJoystick].

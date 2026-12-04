@@ -1,7 +1,6 @@
-package frc.robot.commands
+package org.sert2521.bunnybots2026.commands
 
 import edu.wpi.first.wpilibj2.command.Command
-import frc.robot.subsystems.ExampleSubsystem
 
 /** An example command that uses an example subsystem.  */
 class ExampleCommand : Command()

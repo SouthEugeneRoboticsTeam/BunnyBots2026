@@ -1,13 +1,13 @@
-package frc.robot
+package org.sert2521.bunnybots2026
 
-import edu.wpi.first.hal.FRCNetComm.tInstances
-import edu.wpi.first.hal.FRCNetComm.tResourceType
+import edu.wpi.first.hal.FRCNetComm
 import edu.wpi.first.hal.HAL
 import edu.wpi.first.wpilibj.TimedRobot
 import edu.wpi.first.wpilibj.util.WPILibVersion
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.CommandScheduler
-import frc.robot.commands.Autos
+import org.sert2521.bunnybots2026.commands.Autos
+import org.sert2521.bunnybots2026.RobotContainer
 
 /**
  * The functions in this object (which basically functions as a singleton class) are called automatically
@@ -32,13 +32,13 @@ object Robot : TimedRobot()
     {
         // Kotlin initializer block, which effectually serves as the constructor code.
         // https://kotlinlang.org/docs/classes.html#constructors
-        // This work can also be done in the inherited `robotInit()` method. But as of the 2025 season the 
+        // This work can also be done in the inherited `robotInit()` method. But as of the 2025 season the
         // `robotInit` method's Javadoc encourages using the constructor and the official templates
         // moved initialization code out `robotInit` and into the constructor. We follow suit in Kotlin.
-        
+
         // Report the use of the Kotlin Language for "FRC Usage Report" statistics.
         // Please retain this line so that Kotlin's growing use by teams is seen by FRC/WPI.
-        HAL.report(tResourceType.kResourceType_Language, tInstances.kLanguage_Kotlin, 0, WPILibVersion.Version)
+        HAL.report(FRCNetComm.tResourceType.kResourceType_Language, FRCNetComm.tInstances.kLanguage_Kotlin, 0, WPILibVersion.Version)
         // Access the RobotContainer object so that it is initialized. This will perform all our
         // button bindings, and put our autonomous chooser on the dashboard.
         RobotContainer

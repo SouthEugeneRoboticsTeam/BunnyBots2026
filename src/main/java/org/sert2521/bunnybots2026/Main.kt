@@ -1,7 +1,8 @@
 @file:JvmName("Main") // set the compiled Java class name to "Main" rather than "MainKt"
-package frc.robot
+package org.sert2521.bunnybots2026
 
 import edu.wpi.first.wpilibj.RobotBase
+import org.sert2521.bunnybots2026.Robot
 
 /**
  * Main initialization function. Do not perform any initialization here

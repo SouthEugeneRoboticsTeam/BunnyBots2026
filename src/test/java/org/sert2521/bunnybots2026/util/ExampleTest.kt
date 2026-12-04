@@ -1,4 +1,4 @@
-package frc.robot
+package org.sert2521.bunnybots2026.util
 
 import org.junit.jupiter.api.Test
 
