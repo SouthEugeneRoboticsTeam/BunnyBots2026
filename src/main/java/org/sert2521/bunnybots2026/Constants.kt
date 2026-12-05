@@ -1,6 +1,8 @@
 package org.sert2521.bunnybots2026
 
 import edu.wpi.first.math.trajectory.TrapezoidProfile
+import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity
+import yams.telemetry.SmartMotorControllerTelemetryConfig
 
 /*
  * The Constants file provides a convenient place for teams to hold robot-wide
@@ -10,6 +12,23 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile
  */
 object OperatorConstants {
     const val DRIVER_CONTROLLER_PORT = 0
+}
+
+object TelemetryConstants {
+    private val regularTelemetry = SmartMotorControllerTelemetryConfig()
+        .withNetworkTables(true)
+        .withTemperature()
+        .withMechanismPosition()
+        .withMechanismVelocity()
+        .withStatorCurrent()
+        .withOutputVoltage()
+        .withSetpointPosition()
+        .withSetpointVelocity()
+
+    private val noTelemetry = SmartMotorControllerTelemetryConfig()
+        .withNetworkTables(false)
+
+    val ElevatorTelemetry = regularTelemetry
 }
 
 object ElectronicIDs {
@@ -28,4 +47,10 @@ object PIDFFConstants {
     const val ELEVATOR_V = 1.0
     const val ELEVATOR_G = 1.0
     val ELEVATOR_TRAPEZOIDAL_CONSTRAINTS = TrapezoidProfile.Constraints(0.0,0.0)
+}
+
+object ElevatorConstants {
+    const val elevatorGearing = 0.0
+
+    const val stowPosition = 0.0
 }

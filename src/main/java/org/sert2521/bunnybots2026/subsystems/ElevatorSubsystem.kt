@@ -1,67 +1,54 @@
 package org.sert2521.bunnybots2026.subsystems
 
-import com.ctre.phoenix6.CANBus
-import com.ctre.phoenix6.configs.CANrangeConfiguration
-import com.ctre.phoenix6.hardware.core.CoreCANrange
-import com.revrobotics.spark.SparkBase
 import com.revrobotics.spark.SparkLowLevel
 import com.revrobotics.spark.SparkMax
-import com.revrobotics.spark.config.SparkBaseConfig
-import com.revrobotics.spark.config.SparkMaxConfig
+import edu.wpi.first.math.controller.SimpleMotorFeedforward
 import edu.wpi.first.units.Units
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.sert2521.bunnybots2026.ElectronicIDs
-import org.sert2521.bunnybots2026.commands.HoldElevator
+import org.sert2521.bunnybots2026.ElevatorConstants
+import org.sert2521.bunnybots2026.PIDFFConstants
+import org.sert2521.bunnybots2026.TelemetryConstants
+import yams.motorcontrollers.SmartMotorControllerConfig
+import yams.telemetry.MechanismTelemetry
 
 object ElevatorSubsystem : SubsystemBase() {
+
         private val motorLeft = SparkMax(ElectronicIDs.ELEVATOR_MOTOR_LEFT, SparkLowLevel.MotorType.kBrushless)
         private val motorRight = SparkMax(ElectronicIDs.ELEVATOR_MOTOR_RIGHT, SparkLowLevel.MotorType.kBrushless)
-        private val motorLeftConfig = SparkMaxConfig()
-        private val motorRightConfig = SparkMaxConfig()
-        private val CANRange = CANBus(ElectronicIDs.TOF_SENSOR, "0")
-        private val CANRangeConfigurator = CANRange.configurator
-        private val CANRangeConfig = CANrangeConfiguration()
-        var safeMode = true
+        private val motorLeftConfig = {
+        SmartMotorControllerConfig(this)
+            .withClosedLoopController(PIDFFConstants.ELEVATOR_P, PIDFFConstants.ELEVATOR_I, PIDFFConstants.ELEVATOR_D)
+            .withFeedforward(
+                SimpleMotorFeedforward(
+                    PIDFFConstants.ELEVATOR_S,
+                    PIDFFConstants.ELEVATOR_V,
+                    PIDFFConstants.ELEVATOR_G
+                )
+            )
+            .withGearing(ElevatorConstants.elevatorGearing)
+            .withIdleMode(SmartMotorControllerConfig.MotorMode.COAST)
+            .withStatorCurrentLimit(Units.Amps.of(40.0))
+            .withTelemetry("Elevator Motor Left", TelemetryConstants.ElevatorTelemetry)
+            .withMotorInverted(false)
+    }
+
+    private val motorRightConfig = motorLeftConfig()
+        .withTelemetry("Elevator Motor Right", TelemetryConstants.ElevatorTelemetry)
+        .withMotorInverted(false)
+
+    var safeMode = true
+
+    private var setpoint = ElevatorConstants.stowPosition
+
+    private val telemetry = MechanismTelemetry()
 
         init {
-            CANRangeConfig.FovParams.FOVRangeX = 6.75
-            CANRangeConfig.FovParams.FOVRangeY = 6.75
-            CANRangeConfig.ProximityParams.ProximityThreshold = 0.0
-
-            CANRangeConfigurator.apply(CANRangeConfig)
-
-            motorRightConfig.smartCurrentLimit(40)
-                .idleMode(SparkBaseConfig.IdleMode.kBrake)
-
-            motorLeftConfig.inverted(false)
-                .smartCurrentLimit(40)
-                .idleMode(SparkBaseConfig.IdleMode.kBrake)
-
-            motorRightConfig.follow(motorLeft, true)
-
-            motorLeft.configure(
-                motorLeftConfig,
-                SparkBase.ResetMode.kResetSafeParameters,
-                SparkBase.PersistMode.kPersistParameters
-            )
-            motorRight.configure(
-                motorRightConfig,
-                SparkBase.ResetMode.kResetSafeParameters,
-                SparkBase.PersistMode.kPersistParameters
-            )
-
-            defaultCommand = HoldElevator()
         }
 
 
         fun setVoltage(voltage: Double) {
             motorLeft.setVoltage(voltage)
-        }
-
-        fun getDistance(): Double {
-            CANRange.distance.refresh()
-            val distance = CANRange.distance.value
-            return distance.`in`(Units.Meters)
         }
 
         fun getTotalAmps(): Double {
@@ -76,4 +63,3 @@ object ElevatorSubsystem : SubsystemBase() {
             safeMode = !safeMode
         }
     }
-}
