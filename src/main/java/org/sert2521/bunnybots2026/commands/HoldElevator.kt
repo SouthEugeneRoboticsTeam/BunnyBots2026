@@ -3,10 +3,10 @@ package org.sert2521.bunnybots2026.commands
 import edu.wpi.first.math.controller.ElevatorFeedforward
 import edu.wpi.first.math.controller.PIDController
 import edu.wpi.first.wpilibj2.command.Command
-import org.sert2521.bunnybots2026.subsystems.Elevator
+import org.sert2521.bunnybots2026.PIDFFConstants
 import yams.mechanisms.positional.Elevator
 
-class HoldElevator {
+class HoldElevator : Command() {
 
         private val pid = PIDController(
             PIDFFConstants.ELEVATOR_P,
@@ -21,7 +21,9 @@ class HoldElevator {
 
         private var setPoint = 0.0
 
-        init { addRequirements(Elevator) }
+        init {
+            addRequirements(Elevator)
+        }
 
         override fun initialize() { setPoint = Elevator.getDistance() }
 

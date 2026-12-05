@@ -2,9 +2,11 @@ package org.sert2521.bunnybots2026.commands
 
 import edu.wpi.first.math.controller.ElevatorFeedforward
 import edu.wpi.first.math.controller.ProfiledPIDController
+import edu.wpi.first.wpilibj2.command.Command
+import org.sert2521.bunnybots2026.PIDFFConstants
 import org.sert2521.bunnybots2026.subsystems.Elevator
 
-class SetElevator {
+class SetElevator : Command() {
     private val profilePID = ProfiledPIDController(
         PIDFFConstants.ELEVATOR_P,
         PIDFFConstants.ELEVATOR_I,
