@@ -1,5 +1,7 @@
 package org.sert2521.bunnybots2026
 
+import edu.wpi.first.math.trajectory.TrapezoidProfile
+
 /*
  * The Constants file provides a convenient place for teams to hold robot-wide
  * numerical or boolean constants. This file should not be used for any other purpose.
@@ -16,4 +18,14 @@ object ElectronicIDs {
 
     const val TOF_SENSOR = 18
     //change Tof_Sensor value?
+}
+
+object PIDFFConstants {
+    const val ELEVATOR_P = 1.0
+    const val ELEVATOR_I = 1.0
+    const val ELEVATOR_D = 1.0
+    const val ELEVATOR_S = 1.0
+    const val ELEVATOR_V = 1.0
+    const val ELEVATOR_G = 1.0
+    val ELEVATOR_TRAPEZOIDAL_CONSTRAINTS = TrapezoidProfile.Constraints(0.0,0.0)
 }

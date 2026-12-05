@@ -3,7 +3,6 @@ package org.sert2521.bunnybots2026
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
 import edu.wpi.first.wpilibj2.command.button.Trigger
 import org.sert2521.bunnybots2026.commands.Autos
-import org.sert2521.bunnybots2026.commands.ExampleCommand
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -38,10 +37,10 @@ object RobotContainer
     private fun configureBindings()
     {
         // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
-        Trigger { ExampleSubsystem.exampleCondition() }.onTrue(ExampleCommand())
+       // Trigger { ExampleSubsystem.exampleCondition() }.onTrue(ExampleCommand())
 
         // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
         // cancelling on release.
-        driverController.b().whileTrue(ExampleSubsystem.exampleMethodCommand())
+     //   driverController.b().whileTrue(ExampleSubsystem.exampleMethodCommand())
     }
 }
