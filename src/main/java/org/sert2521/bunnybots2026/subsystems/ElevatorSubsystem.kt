@@ -1,5 +1,6 @@
 package org.sert2521.bunnybots2026.subsystems
 
+import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.configs.CANrangeConfiguration
 import com.ctre.phoenix6.hardware.core.CoreCANrange
 import com.revrobotics.spark.SparkBase
@@ -12,14 +13,12 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.sert2521.bunnybots2026.ElectronicIDs
 import org.sert2521.bunnybots2026.commands.HoldElevator
 
-object Elevator {
-
-    object Elevator : SubsystemBase() {
+object ElevatorSubsystem : SubsystemBase() {
         private val motorLeft = SparkMax(ElectronicIDs.ELEVATOR_MOTOR_LEFT, SparkLowLevel.MotorType.kBrushless)
         private val motorRight = SparkMax(ElectronicIDs.ELEVATOR_MOTOR_RIGHT, SparkLowLevel.MotorType.kBrushless)
         private val motorLeftConfig = SparkMaxConfig()
         private val motorRightConfig = SparkMaxConfig()
-        private val CANRange = CoreCANrange(ElectronicIDs.TOF_SENSOR, "0")
+        private val CANRange = CANBus(ElectronicIDs.TOF_SENSOR, "0")
         private val CANRangeConfigurator = CANRange.configurator
         private val CANRangeConfig = CANrangeConfiguration()
         var safeMode = true

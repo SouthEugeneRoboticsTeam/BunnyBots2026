@@ -4,6 +4,7 @@ import edu.wpi.first.math.controller.ElevatorFeedforward
 import edu.wpi.first.math.controller.PIDController
 import edu.wpi.first.wpilibj2.command.Command
 import org.sert2521.bunnybots2026.PIDFFConstants
+import org.sert2521.bunnybots2026.subsystems.ElevatorSubsystem
 import yams.mechanisms.positional.Elevator
 
 class HoldElevator : Command() {
@@ -22,16 +23,16 @@ class HoldElevator : Command() {
         private var setPoint = 0.0
 
         init {
-            addRequirements(Elevator)
+            addRequirements(ElevatorSubsystem)
         }
 
-        override fun initialize() { setPoint = Elevator.getDistance() }
+        override fun initialize() { setPoint = ElevatorSubsystem.getDistance() }
 
         override fun execute() {
 
-            val pidOutput = pid.calculate(Elevator.getDistance())
+            val pidOutput = pid.calculate(ElevatorSubsystem.getDistance())
             val ffOutput = feedForward.calculate(0.0)
-            Elevator.setVoltage(pidOutput + ffOutput)
+            ElevatorSubsystem.setVoltage(pidOutput + ffOutput)
 
         }
 

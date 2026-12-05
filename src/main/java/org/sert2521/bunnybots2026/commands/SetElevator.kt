@@ -4,7 +4,7 @@ import edu.wpi.first.math.controller.ElevatorFeedforward
 import edu.wpi.first.math.controller.ProfiledPIDController
 import edu.wpi.first.wpilibj2.command.Command
 import org.sert2521.bunnybots2026.PIDFFConstants
-import org.sert2521.bunnybots2026.subsystems.Elevator
+import org.sert2521.bunnybots2026.subsystems.ElevatorSubsystem
 
 class SetElevator : Command() {
     private val profilePID = ProfiledPIDController(
@@ -20,20 +20,20 @@ class SetElevator : Command() {
     )
 
     init {
-        addRequirements(Elevator)
+        addRequirements(ElevatorSubsystem)
         profilePID.setTolerance(0.05)
         profilePID.setTolerance(0.05)
     }
 
     override fun initialize() {
-        profilePID.reset(Elevator.getDistance())
+        profilePID.reset(ElevatorSubsystem.getDistance())
         profilePID.setGoal(setPoint)
     }
 
     override fun execute() {
-        val pidOutput = profilePID.calculate(Elevator.getDistance())
+        val pidOutput = profilePID.calculate(ElevatorSubsystem.getDistance())
         val ffOutput = feedForward.calculate(profilePID.setpoint.velocity)
-        Elevator.setVoltage(pidOutput + ffOutput)
+        ElevatorSubsystem.setVoltage(pidOutput + ffOutput)
     }
 
     override fun isFinished(): Boolean {
@@ -41,6 +41,6 @@ class SetElevator : Command() {
     }
 
     override fun end(interrupted: Boolean) {
-        Elevator.stopMotors()
+        ElevatorSubsystem.stopMotors()
     }
 }
