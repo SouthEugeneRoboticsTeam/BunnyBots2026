@@ -1,46 +1,55 @@
 package org.sert2521.bunnybots2026.subsystems
 
+import com.revrobotics.PersistMode
 import com.revrobotics.RelativeEncoder
+import com.revrobotics.ResetMode
+import com.revrobotics.encoder.DetachedEncoder
+import com.revrobotics.spark.SparkLowLevel
+import com.revrobotics.spark.SparkMax
+import com.revrobotics.spark.config.SparkBaseConfig
+import com.revrobotics.spark.config.SparkMaxConfig
 import edu.wpi.first.wpilibj.DutyCycleEncoder
+import edu.wpi.first.wpilibj.Timer
 import edu.wpi.first.wpilibj2.command.InstantCommand
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.sert2521.bunnybots2026.ElectronicIDs
-import java.util.Timer
+import kotlin.math.PI
 
-object Wrist : SubsystemBase() {
-    private val motorOne = CANSparkMax(ElectronicIDs.WRIST_ONE_ID,CANSparkLowLevel.MootorType.kBrushless)
-    private val motorTwo = CANSparkMax(ElectronicIDs.WRIST_TWO_ID, CANSparkLowLevel.MotorType.kBrushless)
+object Arm : SubsystemBase() {
+    private val motorOne = SparkMax(ElectronicIDs.ARM_ONE_ID,SparkLowLevel.MotorType.kBrushless)
+    private val motorTwo = SparkMax(ElectronicIDs.ARM_TWO_ID, SparkLowLevel.MotorType.kBrushless)
     val encoder: RelativeEncoder = motorOne.encoder
-    val absEncoder = DutyCycleEncoder(1)
+    val maxOneEncoder = DetachedEncoder(DetachedEncoder.Model)
     val motorSpeed = 0.0
-    var deltaTime = Timer.getPGATimestamp()
+    var prevRot = 0.0
+    var deltaTime = Timer.getFPGATimestamp()
     var vel = 0.0
 
     init{
-        motorOne.setSmartCurrentLimit(30)
-        motorTwo.setSmartCurrentLimit(30)
+        motorOne.smartCurrentLimit(30)
+        motorTwo.SmartCurrentLimit(30)
 
         absEncoder.distancePerRotation = PhysicalConstants.WRIST_ENCODER_MULTIPLY
         prevRot = getRadians()
-        motorOne.idleMode = CANSparkBase.IdleMode.kBrake
-        motorTwo.idleMore = CANSparkBase.IdleMode.kBrake
+        motorOne.SparkBaseConfig.idleMode = CANSparkBase.IdleMode.kBrake
+        motorTwo.idleMode = CANSparkBase.IdleMode.kBrake
 
         motorTwo.inverted = true
-        motorOne.inverted = false
+        motorOne.configure(SparkBaseConfig, ResetMode, PersistMode) = false
 
-        val holdCommand = InstantCommand({ SetWrisrt(RuntimeConstants.wristSetPoint, false).schedule() })
+        val holdCommand = InstantCommand({ SetArm(RuntimeConstants.wristSetPoint, false).schedule() })
         holdCommand.addRequirements(this)
         defaultCommand = holdCommand
     }
 
     override fun periodic(){
         //val time = Timer.getFPGATimestamp()
-        //vel = time
+        //val = time
         //println(GetRadians())
     }
 
     fun rezeroEncoder(){
-        absEncoder.reset()
+        maxOneEncoder.reset()
     }
     fun setSpeed(speed:Double){
         motorOne.set(speed)
@@ -48,19 +57,19 @@ object Wrist : SubsystemBase() {
     }
 
     fun setVoltage(voltage:Double){
-        motorOne.set(speed)
+        motorOne.set(voltage)
         motorTwo.set(voltage)
     }
 
     fun getEncoder():Double{
         //println(absEncoder.get())
-        return absEncoder.distance
+        return maxOneEncoder.get()
     }
 
     fun getRadians():Double{
-        val wristAngle = (absEncoder.distance+PI/2).mod(2*PI) - PI/2 + PhysicalConstants.WRIST_ENCODER
-
-        return wristAngle
+        val ArmAngle = (maxOneEncoder.get()+PI/2).mod(2*PI) - PI/2 + PhysicalConstants.Arm_ENCODER
+        //make an object called PhysicalConstants in constants.kt to fix this error
+        return ArmAngle
     }
 
     fun getVelocity():Double{
@@ -73,11 +82,14 @@ object Wrist : SubsystemBase() {
 
     fun stop(){
         motorOne.stopMotor()
-        motorTwo.stopmotor()
+        motorTwo.stopMotor()
     }
 
     fun setCurrentLimit(first:Int){
-        motorOne.setSmartCurrentLimit(first)
-        motorTwo.setSmartCurrentLimit(first)
+        var config = SparkMaxConfig()
+        config.smartCurrentLimit(first)
+//        config.inverted(false)
+        motorOne.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters)
+        motorTwo.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters)
     }
 }

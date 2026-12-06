@@ -34,6 +34,8 @@ object TelemetryConstants {
 object ElectronicIDs {
     const val ELEVATOR_MOTOR_LEFT = 1
     const val ELEVATOR_MOTOR_RIGHT = 2
+    const val ARM_ONE_ID = 17
+    const val ARM_TWO_ID = 4
 
     const val TOF_SENSOR = 18
     //change Tof_Sensor value?
