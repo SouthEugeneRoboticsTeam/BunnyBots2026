@@ -29,7 +29,7 @@ object Arm : SubsystemBase() {
         motorOne.smartCurrentLimit(30)
         motorTwo.SmartCurrentLimit(30)
 
-        absEncoder.distancePerRotation = PhysicalConstants.WRIST_ENCODER_MULTIPLY
+        maxOneEncoder.distancePerRotation = PhysicalConstants.WRIST_ENCODER_MULTIPLY
         prevRot = getRadians()
         motorOne.SparkBaseConfig.idleMode = CANSparkBase.IdleMode.kBrake
         motorTwo.idleMode = CANSparkBase.IdleMode.kBrake
