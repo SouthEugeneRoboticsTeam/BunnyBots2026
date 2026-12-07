@@ -4,6 +4,7 @@ import com.ctre.phoenix6.configs.MountPoseConfigs
 import com.ctre.phoenix6.hardware.CANcoder
 import com.ctre.phoenix6.hardware.Pigeon2
 import com.revrobotics.spark.*
+import dev.doglog.DogLog
 import edu.wpi.first.math.controller.SimpleMotorFeedforward
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator
 import edu.wpi.first.wpilibj2.command.SubsystemBase
@@ -19,6 +20,10 @@ import yams.mechanisms.swerve.SwerveModule
 import yams.motorcontrollers.SmartMotorController
 import yams.motorcontrollers.SmartMotorControllerConfig
 import yams.motorcontrollers.local.SparkWrapper
+import kotlin.math.hypot
+import edu.wpi.first.wpilibj.*
+import org.sert2521.bunnybots2026.TelemetryConstants
+import kotlin.math.abs
 
 object Drivetrain : SubsystemBase() {
     private fun createModule (
@@ -119,9 +124,191 @@ object Drivetrain : SubsystemBase() {
 
         defaultCommand = JoyStickDrive(Input::getFieldOriented)
 
+        gyro.configurator.apply(gyroConfig)
+        poseEstimator.setVisionMeasurementStdDevs(VisionConstants.visionStdv)
 
+        DogLog.log("Drivetrain/SwerveModuleStates/Setpoints", Array(4) { SwerveModuleState() })
+        DogLog.log("Drivetrain/SwerveModuleStates/Optimized Setpoints", Array(4) { SwerveModuleState() })
     }
 
+    override fun periodic() {
+        modules.forEach { it.updateTelemetry() }
+        modules.forEach { it.seedAzimuthEncoder() }
 
+        updatePoseEstimator()
+
+        if (!fed) {
+            driveRobotRelative(ChassisSpeeds())
+        }
+    }
+
+    fed = false
+
+    DogLog.log("Drivetrain/RobotPose", getPose())
 
 }
+
+private fun updatePoseEstimator() {
+    poseEstimator.update(Rotation2d(gyroYaw.get()), getModulePositions())
+
+    moduleStates = getModuleStates()
+    DogLog.log("Drivetrain/SwerveModuleStates/Measured", moduleStates)
+
+    val chassisSpeeds = getChassisSpeeds()
+    DogLog.log("Drivetrain/ChassisSpeeds/Measured", chassisSpeeds)
+    DogLog.log(
+        "Drivetrain/ChassisSpeeds/Measured Drive Speed"
+        hypot(chassisSpeeds.vxMetersPerSecond, chassisSpeeds.vyMetersPerSecond)
+    )
+
+    DogLog.log("Drivetrain/Yaw", gyroYaw.get())
+    DogLog.log("Drivetrain/Pitch", gyroPich.get())
+    DogLog.log("Drivetrain/Roll", gyroRoll.get())
+
+    updateVision()
+
+    field.robotPose = poseEstimator.estimatedPosition
+
+}
+
+fun driveRobotRelative(speeds: ChassisSpeeds) {
+    fed = true
+
+    val discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02)
+    DogLog.log("Drivetrain/ChassisSpeeds/Setponts", speeds)
+    DogLog.log(
+        "Drivetrain/ChassisSpeeds/Setpoint Drive Speed",
+        hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond)
+    )
+
+    val setpointStates = kinematics.toSwerveMdouleStates
+    SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, SwerveConstants.maxSpeed)
+
+    DogLog.log("Drivetrain/SwerveModuleStates/Setpoints", setpointStates)
+
+    // Modules are set here
+    val optimizedStates = setModuleStates(*setpointStates)
+    DogLog.log("Drivetrain/SwerveModuleStates/Optimized Setpoints", optimizedStates)
+}
+
+private fun setModuleStates(vararg states: SwerveModuleState): Array<SwerveModuleState> {
+    modules.forEachIndexed { index, module ->
+        module.setSwerveModuleState(states[index])
+    }
+    return Array(4) { modules[it].config.getOptimizedState(states[it]) }
+}
+
+private fun getModulePositions(): Array<SwerveModulePosition> {
+    return Array(4) { modules[it].position }
+}
+
+private fun getModuleStates(): Array<SwerveModuleState> {
+    return Array(4) { modules[it].state}
+}
+
+private fun updateVision() {
+    limelight.settings.withRobotOrientation(
+        Orientation3d(
+            Rotation3d(gyroRoll.get(), gyroPitch.get, gyroYaw.get()),
+            gyroYawVel.get(),
+            gyroPitchVel.get(),
+            gyroRollVel.get()
+        )
+
+    )
+
+    val estimatedPose = limelightPoseEstimatorMT2.poseEstimate.poseEstimate
+    if (estimatedPose.isEmpty) {
+        return
+    }
+
+    DogLog.log("Drivetrain/EstimatedPose", estimatedPose.get().pose)
+    if (estimatedPose.get().pose.toPose2d().translation == Translatio2d.kZero) {
+        return
+    }
+    poseEstimator.addVisionMeasurement(estimatedPose.get().pose.toPose2d(), Timer.getFPGATimestamp())
+}
+fun stopDrivePID() {
+    modules.forEach {
+        it.driveMotorController.setClosedLoopSlot(SmartMotorController.ClosedLoopControllerSlot.SLOT_0)
+    }
+}
+
+fun getChassisSpeeds(): ChassisSpeeds {
+    return kinematics.toChassisSpeeds(*moduleStates)
+}
+
+fun getPose(): Pose2d {
+    return poseEstimator.estimatedPosition
+}
+
+fun setPose(pose: Pose2d) {
+    poseEstimator.resetTranslation(pose.translation)
+    setRotation(pose.rotation)
+}
+
+fun setRotation(rotation: Rotation2d) {
+    gyro.setYaw(rotation.measure)
+}
+
+fun setCurrentLimit(current: Current) {
+    modules.forEach {
+        it.driveMotorController.setStatorCurrentLimit(current)
+    }
+}
+
+fun runFFCharacterization(output: Double) {
+    modules.forEach {
+        it.driveMotorController.voltage = Volts.of(output)
+        it.azimuthMotorController.setPosition(Rotations.of(0.0))
+    }
+}
+
+fun getFFCharacterizationVelocity(): Double {
+    var output = 0.0
+    modules.forEach {
+        output += it.driveMotorConteroller.mechanismVelocity.'in'(RotationsPerSecond)
+    }
+    return output / 4.0
+}
+
+/* Game Specific @TODO Update to new game board*/
+fun rotationTo(other: Translation2d): Rotation2d {
+    val driveTranslation = getPose().translation
+    return Rotaton2d(atar2(other.y - driveTranslation.y, other.x - driveTranslation.x))
+}
+
+fun distanceTo(translatio2d: Translation2d): Distance {
+    return Meters.of(getPose().translation.getDistance(translatio2d))
+}
+
+fun rotationTOClosestTranslation(vararg translations: Translation2d): Rotation2d {
+    return rotationTo(getPose().translation.nearest(translations.toSet()))
+}
+
+fun getClosestRotation(vararg rotations: Rotation2d): Rotation2d {
+    var closest = 1.0
+    var rotation = rotations[0]
+    rotations.forEach {
+        if (abs(it.rotations - getPose().rotation.rotations) % 1.0 < closest) {
+        closest = abs(rotation.rotations - getPose().rotation.rotations)
+            rotation = it
+        }
+    }
+    return rotation
+}
+
+fun distanceToClosest(vararg translations: Translation2d): Distance {
+    return distanceTo(getPose().translation.nearest(translations.toSet()))
+}
+
+fun getIsMoving(): Boolean {
+    val chassisSpeeds = getChassisSpeeds()
+    return MetersPerSecond.of(
+        hypot(
+            chassisSpeeds.vxMetersPerSecond,
+        chassisSpeeds.vyMetersPerSecond
+        )
+    ) > SwerveConstants.movingThreshold
+}
+
