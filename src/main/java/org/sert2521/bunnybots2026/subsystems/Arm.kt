@@ -67,7 +67,7 @@ object Arm : SubsystemBase() {
     }
 
     fun getRadians():Double{
-        val ArmAngle = (maxOneEncoder.get()+PI/2).mod(2*PI) - PI/2 + PhysicalConstants.Arm_ENCODER
+        val ArmAngle = (maxOneEncoder.get+PI/2).mod(2*PI) - PI/2 + PhysicalConstants.Arm_ENCODER
         //make an object called PhysicalConstants in constants.kt to fix this error
         return ArmAngle
     }

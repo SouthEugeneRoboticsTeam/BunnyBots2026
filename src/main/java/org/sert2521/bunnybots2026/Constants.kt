@@ -1,6 +1,9 @@
 package org.sert2521.bunnybots2026
 
 import edu.wpi.first.math.trajectory.TrapezoidProfile
+import edu.wpi.first.units.Units.Degrees
+import edu.wpi.first.units.Units.Rotations
+import org.opencv.video.TrackerDaSiamRPN_Params
 import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity
 import yams.telemetry.SmartMotorControllerTelemetryConfig
 
@@ -29,6 +32,7 @@ object TelemetryConstants {
         .withNetworkTables(false)
 
     val ElevatorTelemetry = regularTelemetry
+    val ArmTelemetry = regularTelemetry
 }
 
 object ElectronicIDs {
@@ -36,6 +40,9 @@ object ElectronicIDs {
     const val ELEVATOR_MOTOR_RIGHT = 2
     const val ARM_ONE_ID = 17
     const val ARM_TWO_ID = 4
+    const val ARM_MOTOR_LEFT_ID = 3
+    const val ARM_MOTOR_RIGHT_ID = 2
+    const val ARM_MOTOR_WRIST_ID = 1
 
     const val TOF_SENSOR = 18
     //change Tof_Sensor value?
@@ -49,10 +56,25 @@ object PIDFFConstants {
     const val ELEVATOR_V = 1.0
     const val ELEVATOR_G = 1.0
     val ELEVATOR_TRAPEZOIDAL_CONSTRAINTS = TrapezoidProfile.Constraints(0.0,0.0)
+    const val ARM_P = 1.0
+    const val ARM_I = 1.0
+    const val ARM_D = 1.0
 }
 
 object ElevatorConstants {
     const val elevatorGearing = 0.0
 
     const val stowPosition = 0.0
+}
+
+object ArmConstants {
+    const val armGearing = 0.0
+
+    val stowPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
+    val uprightPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
+    val tippedPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
+    val releasePositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
+
+    val stowPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
+    val deployPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
 }
