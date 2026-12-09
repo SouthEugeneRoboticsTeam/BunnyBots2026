@@ -4,6 +4,7 @@ import edu.wpi.first.math.trajectory.TrapezoidProfile
 import edu.wpi.first.units.Units.Degrees
 import edu.wpi.first.units.Units.Rotations
 import org.opencv.video.TrackerDaSiamRPN_Params
+import org.sert2521.bunnybots2026.subsystems.drivetrain.Drivetrain
 import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity
 import yams.telemetry.SmartMotorControllerTelemetryConfig
 
@@ -33,6 +34,10 @@ object TelemetryConstants {
 
     val ElevatorTelemetry = regularTelemetry
     val ArmTelemetry = regularTelemetry
+    val IntakeTelemetry = regularTelemetry
+    val DrivetrainDriveTelemetry = regularTelemetry
+    val DrivetrainAngleTelemetry = regularTelemetry
+
 }
 
 object ElectronicIDs {
@@ -41,8 +46,9 @@ object ElectronicIDs {
     const val ARM_ONE_ID = 17
     const val ARM_TWO_ID = 4
     const val ARM_MOTOR_LEFT_ID = 3
-    const val ARM_MOTOR_RIGHT_ID = 2
-    const val ARM_MOTOR_WRIST_ID = 1
+    const val ARM_MOTOR_RIGHT_ID = 7
+    const val ARM_MOTOR_WRIST_ID = 8
+    const val INTAKE_MOTOR_ID = 5
 
     const val TOF_SENSOR = 18
     //change Tof_Sensor value?
@@ -65,6 +71,9 @@ object ElevatorConstants {
     const val elevatorGearing = 0.0
 
     const val stowPosition = 0.0
+    const val levelOneElevator = 0.0
+    const val levelTwoElevator = 0.0
+    const val levelThreeElevator = 0.0
 }
 
 object ArmConstants {
@@ -77,4 +86,11 @@ object ArmConstants {
 
     val stowPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
     val deployPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
+}
+
+object IntakeConstants {
+    const val intakeGearing = 0.0
+
+    val closedPosition = Rotations.of(0.0) - Degrees.of(0.0)
+    val openPosition = Rotations.of(0.0) - Degrees.of(0.0)
 }

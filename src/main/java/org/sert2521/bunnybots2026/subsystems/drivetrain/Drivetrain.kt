@@ -22,7 +22,9 @@ import yams.motorcontrollers.SmartMotorControllerConfig
 import yams.motorcontrollers.local.SparkWrapper
 import kotlin.math.hypot
 import edu.wpi.first.wpilibj.*
+import org.sert2521.bunnybots2026.Input
 import org.sert2521.bunnybots2026.TelemetryConstants
+import org.sert2521.bunnybots2026.commands.JoystickDrive
 import kotlin.math.abs
 
 object Drivetrain : SubsystemBase() {
@@ -54,14 +56,14 @@ object Drivetrain : SubsystemBase() {
             .withClosedLoopRampRate(Seconds.of(0.0))
             .withMotorInverted(true)
             .withStatorCurrentLimit(SwerveConstants.driveCurrentLimit)
-            .withTelemetry("$moduleName Drive Motor", TelemetryConstants.drivetrainDriveTelemetry)
+            .withTelemetry("$moduleName Drive Motor", TelemetryConstants.DrivetrainDriveTelemetry)
 
         val angleConfig = SmartMotorControllerConfig(this)
             .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
             .withGearing(SwerveConstants.angleGearing)
             .withClosedLoopController(SwerveConstants.ANGLE_P, 0.0, SwerveConstants.ANGLE_D)
             .withMotorInverted(true)
-            .withTelemetry("$moduleName Angle Motor", TelemetryConstants.drivetrainAngleTelemetry)
+            .withTelemetry("$moduleName Angle Motor", TelemetryConstants.DrivetrainAngleTelemetry)
 
         val driveSMC = SparkWrapper(driveMotor, DCMotor.getNEO(1), driveConfig)
         val angleSMC = SparkWrapper(angleMotor, DCMotor.getNEO(1), angleConfig)
@@ -79,7 +81,7 @@ object Drivetrain : SubsystemBase() {
         return SwerveModule(moduleConfig)
 
     }
-    private val modules = Array(4) { index ->
+     val modules = Array(4) { index ->
         createModule(
             SparkMax(SwerveConstants.driveIDs[index], SparkLowLevel.MotorType.kBrushless),
             SparkMax(SwerveConstants.angleIDs[index], SparkLowLevel.MotorType.kBrushless),
@@ -94,35 +96,35 @@ object Drivetrain : SubsystemBase() {
 
     private val gyroConfig = MountPoseConfigs().withMountPoseRoll(Degrees.of(-0.4267374873161316))
         .withMountPoseYaw(Degrees.of(178.08946228027344)).withMountPosePitch(Degrees.of(-0.06843218952417374))
-    private val gyro = Pigeon2(13)
-    private val gyroYaw = gyro.yaw.asSupplier()
-    private val gyroPitch = gyro.pitch.asSupplier()
-    private val gyroRoll = gyro.roll.asSupplier()
-    private val gyroYawVel = gyro.angularVelocityZWorld.asSupplier()
-    private val gyroRollVel = gyro.angularVelocityXWorld.asSupplier()
-    private val gyroPitchVel = gyro.angularVelocityYWorld.asSupplier()
+     val gyro = Pigeon2(13)
+     val gyroYaw = gyro.yaw.asSupplier()
+     val gyroPitch = gyro.pitch.asSupplier()
+     val gyroRoll = gyro.roll.asSupplier()
+     val gyroYawVel = gyro.angularVelocityZWorld.asSupplier()
+     val gyroRollVel = gyro.angularVelocityXWorld.asSupplier()
+     val gyroPitchVel = gyro.angularVelocityYWorld.asSupplier()
 
-    private val kinematics = SwerveDriveKinematics(*SwerveConstants.moduleTranslations)
-    private var moduleStates = Array(4) { modules[it].state }
+     val kinematics = SwerveDriveKinematics(*SwerveConstants.moduleTranslations)
+     var moduleStates = Array(4) { modules[it].state }
 
-    private val poseEstimator = SwerveDrivePoseEstimator(
+    val poseEstimator = SwerveDrivePoseEstimator(
         kinematics,
         Rotation2d(gyroYaw.get()),
         Array(4) { modules[it].position },
         Pose2d(Translation2d.kZero, Rotation2d(gyroYaw.get()))
     )
 
-    private val limelight = LimeLight("limelight-green")
-    private val limelightPoseEstimatorMT2 =
-        limelight.createPoseEstimator(LimelightPoseEstimator.EstimationMode.METATAG2)
-    private var fed = false
+ private val limelight = LimeLight("limelight-green")
+ val limelightPoseEstimatorMT2 =
+      limelight.createPoseEstimator(LimelightPoseEstimator.EstimationMode.METATAG2)
+     var fed = false
 
-    private val field = Field2d()
+     val field = Field2d()
 
     init {
         SmartDashboard.putData(field)
 
-        defaultCommand = JoyStickDrive(Input::getFieldOriented)
+        defaultCommand = JoystickDrive(Input::getFieldOriented)
 
         gyro.configurator.apply(gyroConfig)
         poseEstimator.setVisionMeasurementStdDevs(VisionConstants.visionStdv)
@@ -140,7 +142,6 @@ object Drivetrain : SubsystemBase() {
         if (!fed) {
             driveRobotRelative(ChassisSpeeds())
         }
-    }
 
     fed = false
 
@@ -156,13 +157,11 @@ private fun updatePoseEstimator() {
 
     val chassisSpeeds = getChassisSpeeds()
     DogLog.log("Drivetrain/ChassisSpeeds/Measured", chassisSpeeds)
-    DogLog.log(
-        "Drivetrain/ChassisSpeeds/Measured Drive Speed"
-        hypot(chassisSpeeds.vxMetersPerSecond, chassisSpeeds.vyMetersPerSecond)
-    )
+    DogLog.log("Drivetrain/ChassisSpeeds/Measured Drive Speed",
+        hypot(chassisSpeeds.vxMetersPerSecond, chassisSpeeds.vyMetersPerSecond))
 
     DogLog.log("Drivetrain/Yaw", gyroYaw.get())
-    DogLog.log("Drivetrain/Pitch", gyroPich.get())
+    DogLog.log("Drivetrain/Pitch", gyroPitch.get())
     DogLog.log("Drivetrain/Roll", gyroRoll.get())
 
     updateVision()
@@ -181,7 +180,7 @@ fun driveRobotRelative(speeds: ChassisSpeeds) {
         hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond)
     )
 
-    val setpointStates = kinematics.toSwerveMdouleStates
+    val setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds)
     SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, SwerveConstants.maxSpeed)
 
     DogLog.log("Drivetrain/SwerveModuleStates/Setpoints", setpointStates)
@@ -267,7 +266,7 @@ fun runFFCharacterization(output: Double) {
 fun getFFCharacterizationVelocity(): Double {
     var output = 0.0
     modules.forEach {
-        output += it.driveMotorConteroller.mechanismVelocity.'in'(RotationsPerSecond)
+        output += it.driveMotorController.mechanismVelocity.'in'(RotationsPerSecond)
     }
     return output / 4.0
 }
