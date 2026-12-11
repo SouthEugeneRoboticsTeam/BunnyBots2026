@@ -5,6 +5,8 @@ import edu.wpi.first.units.Units.Degrees
 import edu.wpi.first.units.Units.Rotations
 import org.opencv.video.TrackerDaSiamRPN_Params
 import org.sert2521.bunnybots2026.subsystems.drivetrain.Drivetrain
+import yams.gearing.GearBox
+import yams.gearing.MechanismGearing
 import yams.motorcontrollers.SmartMotorControllerConfig.TelemetryVerbosity
 import yams.telemetry.SmartMotorControllerTelemetryConfig
 
@@ -68,7 +70,11 @@ object PIDFFConstants {
 }
 
 object ElevatorConstants {
-    const val elevatorGearing = 0.0
+    val elevatorGearing = MechanismGearing(
+        GearBox.fromReductionStages(
+            20.0,
+            22.0 / 22.0
+        ))
 
     const val stowPosition = 0.0
     const val levelOneElevator = 0.0
@@ -77,7 +83,11 @@ object ElevatorConstants {
 }
 
 object ArmConstants {
-    const val armGearing = 0.0
+    val armGearing = MechanismGearing(
+        GearBox.fromReductionStages(
+            20.0,
+            12.0 / 60.0 // maybe swap if arm broken
+        ))
 
     val stowPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
     val uprightPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
@@ -89,7 +99,11 @@ object ArmConstants {
 }
 
 object IntakeConstants {
-    const val intakeGearing = 0.0
+    val intakeGearing = MechanismGearing(
+        GearBox.fromReductionStages(
+            1.0,
+            24.0 / 75.0
+        ))
 
     val closedPosition = Rotations.of(0.0) - Degrees.of(0.0)
     val openPosition = Rotations.of(0.0) - Degrees.of(0.0)
