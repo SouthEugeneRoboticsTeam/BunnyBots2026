@@ -14,10 +14,12 @@ import org.sert2521.bunnybots2026.subsystems.Arm
 import org.sert2521.bunnybots2026.subsystems.ElevatorSubsystem
 import org.sert2521.bunnybots2026.subsystems.Intake
 import org.sert2521.bunnybots2026.subsystems.drivetrain.Drivetrain
+//import org.sert2521.bunnybots2026.subsystems.drivetrain.Drivetrain
 import java.util.function.Supplier
 import kotlin.jvm.optionals.getOrElse
 
-object Input {private val driverController = CommandXboxController(0)
+object Input {
+    private val driverController = CommandXboxController(0)
     private val gunnerController = CommandJoystick(1)
 
     /* Driver */
@@ -37,21 +39,16 @@ object Input {private val driverController = CommandXboxController(0)
 
     private val claw = gunnerController.button(1)
 
-    private val wristUpright = gunnerController.button(4)
-    private val wristTipped = gunnerController.button(9)
-    private val wristRelease = gunnerController.button(10)
+    private val wristUpright = gunnerController.button(5)
+    private val wristTipped = gunnerController.button(6)
+    private val wristRelease = gunnerController.button(7)
 
 
     init {
         //intake and release
-        claw.onTrue(
-                if(Intake.setpointIntake == IntakeConstants.openPosition){
-                    Intake.close()
-                }else{
-                    Intake.open()
-                }
-        )
-        // Wrist presets
+        claw.onTrue(Intake.toggle())
+
+         //Wrist presets
         wristUpright.onTrue(Arm.grabUprightCone())
         wristTipped.onTrue(Arm.grabTippedCone())
         wristRelease.onTrue(Arm.releaseCone())
@@ -70,7 +67,7 @@ object Input {private val driverController = CommandXboxController(0)
             }
         )
 
-        // Driver Assists
+         //Driver Assists
         scoringAlign.whileTrue(JoystickDriveRotationAlign(::getFieldOriented, ZoneUtil::getScoringRotationTarget))
         utilAlign.whileTrue(JoystickDriveRotationAlign(::getFieldOriented, ZoneUtil::getUtilRotationTarget))
         lineAssist.whileTrue(JoystickDriveLineAssist({ ZoneUtil.getDriverAssistLine().`in`(Meters) }, ZoneUtil::getDriverAssistRotation))

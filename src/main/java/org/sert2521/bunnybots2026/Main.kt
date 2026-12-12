@@ -23,3 +23,4 @@ import org.sert2521.bunnybots2026.Robot
  * including here.)
  */
 fun main() = RobotBase.startRobot { Robot }
+

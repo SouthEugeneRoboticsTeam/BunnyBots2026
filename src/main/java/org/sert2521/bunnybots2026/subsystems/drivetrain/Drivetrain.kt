@@ -26,6 +26,7 @@ import org.sert2521.bunnybots2026.Input
 import org.sert2521.bunnybots2026.TelemetryConstants
 import org.sert2521.bunnybots2026.commands.JoystickDrive
 import kotlin.math.abs
+import kotlin.math.atan2
 
 object Drivetrain : SubsystemBase() {
     private fun createModule (
@@ -208,7 +209,7 @@ private fun getModuleStates(): Array<SwerveModuleState> {
 private fun updateVision() {
     limelight.settings.withRobotOrientation(
         Orientation3d(
-            Rotation3d(gyroRoll.get(), gyroPitch.get, gyroYaw.get()),
+            Rotation3d(gyroRoll.get(), gyroPitch.get(), gyroYaw.get()),
             gyroYawVel.get(),
             gyroPitchVel.get(),
             gyroRollVel.get()
@@ -222,7 +223,7 @@ private fun updateVision() {
     }
 
     DogLog.log("Drivetrain/EstimatedPose", estimatedPose.get().pose)
-    if (estimatedPose.get().pose.toPose2d().translation == Translatio2d.kZero) {
+    if (estimatedPose.get().pose.toPose2d().translation == Translation2d.kZero) {
         return
     }
     poseEstimator.addVisionMeasurement(estimatedPose.get().pose.toPose2d(), Timer.getFPGATimestamp())
@@ -274,7 +275,7 @@ fun getFFCharacterizationVelocity(): Double {
 /* Game Specific @TODO Update to new game board*/
 fun rotationTo(other: Translation2d): Rotation2d {
     val driveTranslation = getPose().translation
-    return Rotaton2d(atar2(other.y - driveTranslation.y, other.x - driveTranslation.x))
+    return Rotation2d(atan2(other.y - driveTranslation.y, other.x - driveTranslation.x))
 }
 
 fun distanceTo(translatio2d: Translation2d): Distance {
@@ -309,5 +310,5 @@ fun getIsMoving(): Boolean {
         chassisSpeeds.vyMetersPerSecond
         )
     ) > SwerveConstants.movingThreshold
-}
+}}
 

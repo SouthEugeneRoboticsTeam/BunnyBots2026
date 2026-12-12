@@ -60,6 +60,10 @@ object ElevatorSubsystem : SubsystemBase() {
             telemetry.setupTelemetry("Elevator Motor Left", elevatorLeftSMC)
             telemetry.setupTelemetry("Elevator Motor Right", elevatorRightSMC)
         }
+    override fun periodic(){
+        elevatorRightSMC.updateTelemetry()
+        elevatorLeftSMC.updateTelemetry()
+    }
 
         fun levelOne() : Command {
             return runOnce{

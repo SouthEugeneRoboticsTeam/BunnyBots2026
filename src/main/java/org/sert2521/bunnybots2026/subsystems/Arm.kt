@@ -20,30 +20,31 @@ object Arm : SubsystemBase() {
     private val motorRightBase = SparkMax(ElectronicIDs.ARM_MOTOR_RIGHT_ID, SparkLowLevel.MotorType.kBrushless)
     private val motorWrist = SparkMax(ElectronicIDs.ARM_MOTOR_WRIST_ID, SparkLowLevel.MotorType.kBrushless)
 
-    private val motorLeftBaseConfig = {
+    private val motorLeftBaseConfig =
         SmartMotorControllerConfig(this)
             .withClosedLoopController(PIDFFConstants.ARM_P, PIDFFConstants.ARM_I, PIDFFConstants.ARM_D)
             .withGearing(ArmConstants.armGearing)
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Arm Motor Left", TelemetryConstants.ArmTelemetry)
             .withMotorInverted(false)
-    }
 
-    private val motorRightBaseConfig = motorLeftBaseConfig()
+
+    private val motorRightBaseConfig = motorLeftBaseConfig
         .withTelemetry("Arm Motor Right", TelemetryConstants.ArmTelemetry)
         .withMotorInverted(true)
 
-    private val motorWristConfig = {
+    private val motorWristConfig =
         SmartMotorControllerConfig(this)
+            .withClosedLoopController(ArmConstants.WristP, ArmConstants.WristI, ArmConstants.WristD)
             .withGearing(ArmConstants.armGearing)
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Arm Motor Wrist", TelemetryConstants.ArmTelemetry)
             .withMotorInverted(false)
-    }
+
 
     private val armLeftSMC = SparkWrapper(
         motorLeftBase, DCMotor.getNEO(1),
-        motorLeftBaseConfig as SmartMotorControllerConfig?
+        motorLeftBaseConfig
     )
 
     private val armRightSMC = SparkWrapper(
@@ -53,7 +54,7 @@ object Arm : SubsystemBase() {
 
     private val armWristSMC = SparkWrapper(
         motorWrist, DCMotor.getNEO(1),
-        motorWristConfig as SmartMotorControllerConfig?
+        motorWristConfig
     )
 
     var setpointBase = ArmConstants.stowPositionBase
@@ -71,6 +72,9 @@ object Arm : SubsystemBase() {
         armLeftSMC.setPosition(setpointBase)
         armRightSMC.setPosition(setpointBase)
         armWristSMC.setPosition(setpointWrist)
+        armLeftSMC.updateTelemetry()
+        armRightSMC.updateTelemetry()
+        armWristSMC.updateTelemetry()
     }
 
     fun stow() : Command {

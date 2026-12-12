@@ -7,7 +7,6 @@ import edu.wpi.first.wpilibj.util.WPILibVersion
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.CommandScheduler
 import org.sert2521.bunnybots2026.commands.Autos
-import org.sert2521.bunnybots2026.RobotContainer
 
 /**
  * The functions in this object (which basically functions as a singleton class) are called automatically
@@ -26,7 +25,7 @@ object Robot : TimedRobot()
      * the [autonomousInit] method will set it to the value selected in
      *the  AutoChooser on the dashboard.
      */
-    private var autonomousCommand: Command = Autos.defaultAutonomousCommand
+//    private var autonomousCommand: Command = Autos.defaultAutonomousCommand
 
     init
     {
@@ -41,7 +40,8 @@ object Robot : TimedRobot()
         HAL.report(FRCNetComm.tResourceType.kResourceType_Language, FRCNetComm.tInstances.kLanguage_Kotlin, 0, WPILibVersion.Version)
         // Access the RobotContainer object so that it is initialized. This will perform all our
         // button bindings, and put our autonomous chooser on the dashboard.
-        RobotContainer
+        Robot
+        Input
     }
 
     /**
@@ -72,13 +72,13 @@ object Robot : TimedRobot()
     }
 
     /** This autonomous runs the autonomous command selected by your [RobotContainer] class.  */
-    override fun autonomousInit()
-    {
-        // We store the command as a Robot property in the rare event that the selector on the dashboard
-        // is modified while the command is running since we need to access it again in teleopInit()
-        autonomousCommand = Autos.selectedAutonomousCommand
-        autonomousCommand.schedule()
-    }
+//    override fun autonomousInit()
+//    {
+//        // We store the command as a Robot property in the rare event that the selector on the dashboard
+//        // is modified while the command is running since we need to access it again in teleopInit()
+//        autonomousCommand = Autos.selectedAutonomousCommand
+//        autonomousCommand.schedule()
+//    }
 
     /** This method is called periodically during autonomous.  */
     override fun autonomousPeriodic()
@@ -89,7 +89,7 @@ object Robot : TimedRobot()
     {
         // This makes sure that the autonomous stops running when teleop starts running. If you want the
         // autonomous to continue until interrupted by another command, remove this line or comment it out.
-        autonomousCommand.cancel()
+//        autonomousCommand.cancel()
     }
 
     /** This method is called periodically during operator control.  */
