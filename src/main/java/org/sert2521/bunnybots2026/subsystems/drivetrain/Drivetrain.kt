@@ -22,6 +22,9 @@ import yams.motorcontrollers.SmartMotorControllerConfig
 import yams.motorcontrollers.local.SparkWrapper
 import kotlin.math.hypot
 import edu.wpi.first.wpilibj.*
+import limelight.Limelight
+import limelight.networktables.LimelightPoseEstimator
+import limelight.networktables.Orientation3d
 import org.sert2521.bunnybots2026.Input
 import org.sert2521.bunnybots2026.TelemetryConstants
 import org.sert2521.bunnybots2026.commands.JoystickDrive
@@ -106,7 +109,7 @@ object Drivetrain : SubsystemBase() {
      val gyroPitchVel = gyro.angularVelocityYWorld.asSupplier()
 
      val kinematics = SwerveDriveKinematics(*SwerveConstants.moduleTranslations)
-     var moduleStates = Array(4) { modules[it].state }
+     var moduleStatesSuppliers = Array(4) { modules[it].state }
 
     val poseEstimator = SwerveDrivePoseEstimator(
         kinematics,
@@ -115,9 +118,10 @@ object Drivetrain : SubsystemBase() {
         Pose2d(Translation2d.kZero, Rotation2d(gyroYaw.get()))
     )
 
- private val limelight = LimeLight("limelight-green")
- val limelightPoseEstimatorMT2 =
-      limelight.createPoseEstimator(LimelightPoseEstimator.EstimationMode.METATAG2)
+ private val limelight = Limelight("limelight-green")
+
+    val limelightPoseEstimatorMT2 =
+      limelight.createPoseEstimator(LimelightPoseEstimator.EstimationMode.MEGATAG2)
      var fed = false
 
      val field = Field2d()
@@ -153,8 +157,8 @@ object Drivetrain : SubsystemBase() {
 private fun updatePoseEstimator() {
     poseEstimator.update(Rotation2d(gyroYaw.get()), getModulePositions())
 
-    moduleStates = getModuleStates()
-    DogLog.log("Drivetrain/SwerveModuleStates/Measured", moduleStates)
+    moduleStatesSuppliers = getModuleStates()
+    DogLog.log("Drivetrain/SwerveModuleStates/Measured", moduleStatesSuppliers)
 
     val chassisSpeeds = getChassisSpeeds()
     DogLog.log("Drivetrain/ChassisSpeeds/Measured", chassisSpeeds)
@@ -217,7 +221,7 @@ private fun updateVision() {
 
     )
 
-    val estimatedPose = limelightPoseEstimatorMT2.poseEstimate.poseEstimate
+    val estimatedPose = limelightPoseEstimatorMT2.poseEstimate
     if (estimatedPose.isEmpty) {
         return
     }
@@ -235,7 +239,7 @@ fun stopDrivePID() {
 }
 
 fun getChassisSpeeds(): ChassisSpeeds {
-    return kinematics.toChassisSpeeds(*moduleStates)
+    return kinematics.toChassisSpeeds(*moduleStatesSuppliers)
 }
 
 fun getPose(): Pose2d {
@@ -267,7 +271,7 @@ fun runFFCharacterization(output: Double) {
 fun getFFCharacterizationVelocity(): Double {
     var output = 0.0
     modules.forEach {
-        output += it.driveMotorController.mechanismVelocity.'in'(RotationsPerSecond)
+        output += it.driveMotorController.mechanismVelocity.`in`(RotationsPerSecond)
     }
     return output / 4.0
 }

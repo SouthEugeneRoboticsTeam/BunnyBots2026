@@ -10,6 +10,8 @@ import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.Commands.runOnce
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
+import org.sert2521.bunnybots2026.commands.JoystickDriveLineAssist
+import org.sert2521.bunnybots2026.commands.JoystickDriveRotationAlign
 import org.sert2521.bunnybots2026.subsystems.Arm
 import org.sert2521.bunnybots2026.subsystems.ElevatorSubsystem
 import org.sert2521.bunnybots2026.subsystems.Intake
@@ -28,9 +30,11 @@ object Input {
     private val scoringAlign = driverController.x()
     private val utilAlign = driverController.b()
     private val lineAssist = driverController.a()
+    private val robotOriented = driverController.rightBumper()
 
     private val resetRotOffset = driverController.povLeft()
     private val resetRotReal = driverController.povRight()
+    private var rotationOffset = Rotation2d.kZero
 
     /* Gunner */
     private val levelOne = gunnerController.button(2)
@@ -67,10 +71,10 @@ object Input {
             }
         )
 
-         //Driver Assists
-        scoringAlign.whileTrue(JoystickDriveRotationAlign(::getFieldOriented, ZoneUtil::getScoringRotationTarget))
-        utilAlign.whileTrue(JoystickDriveRotationAlign(::getFieldOriented, ZoneUtil::getUtilRotationTarget))
-        lineAssist.whileTrue(JoystickDriveLineAssist({ ZoneUtil.getDriverAssistLine().`in`(Meters) }, ZoneUtil::getDriverAssistRotation))
+//         //Driver Assists
+//        scoringAlign.whileTrue(JoystickDriveRotationAlign(::getFieldOriented, ZoneUtil::getScoringRotationTarget))
+//        utilAlign.whileTrue(JoystickDriveRotationAlign(::getFieldOriented, ZoneUtil::getUtilRotationTarget))
+//        lineAssist.whileTrue(JoystickDriveLineAssist({ ZoneUtil.getDriverAssistLine().`in`(Meters) }, ZoneUtil::getDriverAssistRotation))
 
         // Rotation Estimation
         resetRotReal.onTrue(runOnce({
@@ -122,11 +126,13 @@ object Input {
         return !robotOriented.asBoolean
     }
 
+    //We will want this set, but will need to come up with the situations in which the drivetrain is slowed
     fun maxSpeed(): Double {
-        return if (outtake.asBoolean && !passing) {
-            0.1
-        } else {
-            1.0
-        }
+        return (1.0)
+//        return if (outtake.asBoolean && !passing) {
+//            0.1
+//        } else {
+//            1.0
+//        }
     }
 }
