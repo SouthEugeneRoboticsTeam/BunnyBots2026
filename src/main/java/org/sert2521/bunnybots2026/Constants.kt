@@ -43,10 +43,10 @@ object TelemetryConstants {
 }
 
 object ElectronicIDs {
+    //MUST BE CHANGED
     const val ELEVATOR_MOTOR_LEFT = 0
     const val ELEVATOR_MOTOR_RIGHT = 1
-    const val ARM_MOTOR_LEFT_ID = 2
-    const val ARM_MOTOR_RIGHT_ID = 3
+    const val ARM_MOTOR_BASE_ID = 3
     const val ARM_MOTOR_WRIST_ID = 5
     const val INTAKE_MOTOR_ID = 5
 

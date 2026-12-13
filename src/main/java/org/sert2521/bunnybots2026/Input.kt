@@ -128,7 +128,7 @@ object Input {
 
     //We will want this set, but will need to come up with the situations in which the drivetrain is slowed
     fun maxSpeed(): Double {
-        return (1.0)
+        return 1.0
 //        return if (outtake.asBoolean && !passing) {
 //            0.1
 //        } else {

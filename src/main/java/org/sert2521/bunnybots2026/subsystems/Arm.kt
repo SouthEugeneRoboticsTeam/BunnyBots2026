@@ -16,22 +16,16 @@ import yams.telemetry.MechanismTelemetry
 
 object Arm : SubsystemBase() {
 
-    private val motorLeftBase = SparkMax(ElectronicIDs.ARM_MOTOR_LEFT_ID, SparkLowLevel.MotorType.kBrushless)
-    private val motorRightBase = SparkMax(ElectronicIDs.ARM_MOTOR_RIGHT_ID, SparkLowLevel.MotorType.kBrushless)
+    private val motorArmBase = SparkMax(ElectronicIDs.ARM_MOTOR_BASE_ID, SparkLowLevel.MotorType.kBrushless)
     private val motorWrist = SparkMax(ElectronicIDs.ARM_MOTOR_WRIST_ID, SparkLowLevel.MotorType.kBrushless)
 
-    private val motorLeftBaseConfig =
+    private val motorBaseConfig =
         SmartMotorControllerConfig(this)
             .withClosedLoopController(PIDFFConstants.ARM_P, PIDFFConstants.ARM_I, PIDFFConstants.ARM_D)
             .withGearing(ArmConstants.armGearing)
             .withStatorCurrentLimit(Units.Amps.of(40.0))
-            .withTelemetry("Arm Motor Left", TelemetryConstants.ArmTelemetry)
+            .withTelemetry("Arm Motor Base", TelemetryConstants.ArmTelemetry)
             .withMotorInverted(false)
-
-
-    private val motorRightBaseConfig = motorLeftBaseConfig
-        .withTelemetry("Arm Motor Right", TelemetryConstants.ArmTelemetry)
-        .withMotorInverted(true)
 
     private val motorWristConfig =
         SmartMotorControllerConfig(this)
@@ -42,14 +36,9 @@ object Arm : SubsystemBase() {
             .withMotorInverted(false)
 
 
-    private val armLeftSMC = SparkWrapper(
-        motorLeftBase, DCMotor.getNEO(1),
-        motorLeftBaseConfig
-    )
-
-    private val armRightSMC = SparkWrapper(
-        motorRightBase, DCMotor.getNEO(1),
-        motorRightBaseConfig
+    private val armBaseSMC = SparkWrapper(
+        motorArmBase, DCMotor.getNEO(1),
+        motorBaseConfig
     )
 
     private val armWristSMC = SparkWrapper(
@@ -63,17 +52,14 @@ object Arm : SubsystemBase() {
     private val telemetry = MechanismTelemetry()
 
     init {
-        telemetry.setupTelemetry("Arm Left Base", armLeftSMC)
-        telemetry.setupTelemetry("Arm Right Base", armRightSMC)
+        telemetry.setupTelemetry("Arm Base", armBaseSMC)
         telemetry.setupTelemetry("Arm Wrist", armWristSMC)
     }
 
     override fun periodic() {
-        armLeftSMC.setPosition(setpointBase)
-        armRightSMC.setPosition(setpointBase)
+        armBaseSMC.setPosition(setpointBase)
         armWristSMC.setPosition(setpointWrist)
-        armLeftSMC.updateTelemetry()
-        armRightSMC.updateTelemetry()
+        armBaseSMC.updateTelemetry()
         armWristSMC.updateTelemetry()
     }
 

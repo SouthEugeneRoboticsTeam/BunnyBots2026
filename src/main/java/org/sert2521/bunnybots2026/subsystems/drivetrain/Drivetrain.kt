@@ -314,5 +314,6 @@ fun getIsMoving(): Boolean {
         chassisSpeeds.vyMetersPerSecond
         )
     ) > SwerveConstants.movingThreshold
-}}
+}
+}
 
