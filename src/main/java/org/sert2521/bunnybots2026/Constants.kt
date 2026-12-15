@@ -44,11 +44,12 @@ object TelemetryConstants {
 
 object ElectronicIDs {
     //MUST BE CHANGED
-    const val ELEVATOR_MOTOR_LEFT = 0
-    const val ELEVATOR_MOTOR_RIGHT = 1
-    const val ARM_MOTOR_BASE_ID = 3
-    const val ARM_MOTOR_WRIST_ID = 5
-    const val INTAKE_MOTOR_ID = 5
+    const val ELEVATOR_MOTOR_LEFT = 21
+    const val ELEVATOR_MOTOR_RIGHT = 22
+    const val ARM_MOTOR_BASE_ID = 23
+    const val ARM_MOTOR_WRIST_ID = 31
+    const val WRIST_ABSOLUTE_ENCODER_ID = 32
+    const val INTAKE_MOTOR_ID = 33
 
     const val TOF_SENSOR = 18
     //change Tof_Sensor value?
@@ -98,6 +99,10 @@ object ArmConstants {
     const val WristP = 0.5
     const val WristI = 0.0
     const val WristD = 0.1
+
+    const val WRIST_ABSOLUTE_ENCODER_GEARING = 1.0
+
+    val wristOffset = Degrees.of(0.0)
 }
 
 object IntakeConstants {

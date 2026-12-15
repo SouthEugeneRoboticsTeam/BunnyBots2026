@@ -1,7 +1,9 @@
 package org.sert2521.bunnybots2026.subsystems
 
+import com.ctre.phoenix6.hardware.CANcoder
 import com.revrobotics.spark.SparkLowLevel
 import com.revrobotics.spark.SparkMax
+import dev.doglog.DogLog
 import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.units.Units
 import edu.wpi.first.wpilibj2.command.Command
@@ -18,6 +20,8 @@ object Arm : SubsystemBase() {
 
     private val motorArmBase = SparkMax(ElectronicIDs.ARM_MOTOR_BASE_ID, SparkLowLevel.MotorType.kBrushless)
     private val motorWrist = SparkMax(ElectronicIDs.ARM_MOTOR_WRIST_ID, SparkLowLevel.MotorType.kBrushless)
+    private val absoluteEncoder = CANcoder(ElectronicIDs.WRIST_ABSOLUTE_ENCODER_ID)
+    private val absolutePosition = absoluteEncoder.position.asSupplier()
 
     private val motorBaseConfig =
         SmartMotorControllerConfig(this)
@@ -58,9 +62,14 @@ object Arm : SubsystemBase() {
 
     override fun periodic() {
         armBaseSMC.setPosition(setpointBase)
-        armWristSMC.setPosition(setpointWrist)
+        armWristSMC.setEncoderPosition((absolutePosition.get() + ArmConstants.wristOffset))
         armBaseSMC.updateTelemetry()
         armWristSMC.updateTelemetry()
+        DogLog.log("Absolute Encoder", absolutePosition.get())
+        DogLog.log(
+            "Absolute Encoder with gearing",
+            absolutePosition.get()
+        )
     }
 
     fun stow() : Command {
