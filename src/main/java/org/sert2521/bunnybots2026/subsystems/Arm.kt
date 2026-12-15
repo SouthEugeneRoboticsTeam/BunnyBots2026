@@ -4,9 +4,12 @@ import com.ctre.phoenix6.hardware.CANcoder
 import com.revrobotics.spark.SparkLowLevel
 import com.revrobotics.spark.SparkMax
 import dev.doglog.DogLog
+import edu.wpi.first.math.filter.Debouncer
 import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.units.Units
+import edu.wpi.first.units.Units.Rotations
 import edu.wpi.first.wpilibj2.command.Command
+import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.sert2521.bunnybots2026.ArmConstants
 import org.sert2521.bunnybots2026.ElectronicIDs
@@ -54,6 +57,9 @@ object Arm : SubsystemBase() {
 
     var setpointBase = ArmConstants.stowPositionBase
     var setpointWrist = ArmConstants.stowPositionWrist
+    private var rezero = false
+
+    private val currentDebouncer = Debouncer(0.2, Debouncer.DebounceType.kRising)
 
     private val telemetry = MechanismTelemetry()
 
@@ -72,6 +78,9 @@ object Arm : SubsystemBase() {
             "Absolute Encoder with gearing",
             absolutePosition.get()
         )
+        if (!rezero) {
+            armWristSMC.setPosition(setpointWrist)
+        }
     }
 
     fun stow() : Command {
@@ -96,19 +105,43 @@ object Arm : SubsystemBase() {
 
     fun grabUprightCone() : Command {
         return runOnce{
+            rezero = false
             setpointWrist = ArmConstants.uprightPositionWrist
         }
     }
 
     fun grabTippedCone() : Command {
         return runOnce{
+            rezero = false
             setpointWrist = ArmConstants.tippedPositionWrist
         }
     }
 
     fun releaseCone() : Command {
         return runOnce{
+            rezero = false
             setpointWrist = ArmConstants.releasePositionWrist
         }
+    }
+
+    fun reZero(): Command {
+        return runOnce {
+            rezero = true
+            armWristSMC.dutyCycle = ArmConstants.REZERO_SPEED
+            currentDebouncer.calculate(false)
+        }.andThen(
+            Commands.idle()
+        ).until {
+            currentDebouncer.calculate(
+                armWristSMC.statorCurrent > ArmConstants.reZeroThreshold
+            )
+        }.andThen(
+            runOnce {
+                armWristSMC.setEncoderPosition(Rotations.zero())
+                rezero = false
+            }
+        ).andThen(
+            grabUprightCone()
+        )
     }
 }

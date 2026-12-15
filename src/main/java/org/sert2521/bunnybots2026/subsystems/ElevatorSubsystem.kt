@@ -19,7 +19,7 @@ object ElevatorSubsystem : SubsystemBase() {
 
         private val motorLeft = SparkMax(ElectronicIDs.ELEVATOR_MOTOR_LEFT, SparkLowLevel.MotorType.kBrushless)
         private val motorRight = SparkMax(ElectronicIDs.ELEVATOR_MOTOR_RIGHT, SparkLowLevel.MotorType.kBrushless)
-        private val motorLeftConfig = {
+        private val motorLeftConfig =
         SmartMotorControllerConfig(this)
             .withClosedLoopController(PIDFFConstants.ELEVATOR_P, PIDFFConstants.ELEVATOR_I, PIDFFConstants.ELEVATOR_D)
             .withFeedforward(
@@ -34,15 +34,15 @@ object ElevatorSubsystem : SubsystemBase() {
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Elevator Motor Left", TelemetryConstants.ElevatorTelemetry)
             .withMotorInverted(false)
-    }
 
-    private val motorRightConfig = motorLeftConfig()
+
+    private val motorRightConfig = motorLeftConfig
         .withTelemetry("Elevator Motor Right", TelemetryConstants.ElevatorTelemetry)
         .withMotorInverted(false)
 
     private val elevatorLeftSMC = SparkWrapper(
         motorLeft, DCMotor.getNEO(1),
-        motorLeftConfig as SmartMotorControllerConfig?
+        motorLeftConfig
     )
     private val elevatorRightSMC = SparkWrapper(
         motorRight, DCMotor.getNEO(1),

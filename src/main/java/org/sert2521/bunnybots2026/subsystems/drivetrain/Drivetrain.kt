@@ -54,7 +54,7 @@ object Drivetrain : SubsystemBase() {
                 ), SmartMotorController.ClosedLoopControllerSlot.SLOT_1
             )
             .withClosedLoopController(SwerveConstants.DRIVE_P, SwerveConstants.DRIVE_I, SwerveConstants.DRIVE_D, SmartMotorController.ClosedLoopControllerSlot.SLOT_0)
-            .withClosedLoopController(0.0, 0.0, 0.0, SmartMotorController.ClosedLoopControllerSlot.SLOT_1)
+            .withClosedLoopController(0.1, 0.0, 0.0, SmartMotorController.ClosedLoopControllerSlot.SLOT_1)
             .withGearing(SwerveConstants.driveGearing)
             .withOpenLoopRampRate(Seconds.of(0.05))
             .withClosedLoopRampRate(Seconds.of(0.0))
@@ -309,11 +309,11 @@ fun distanceToClosest(vararg translations: Translation2d): Distance {
 fun getIsMoving(): Boolean {
     val chassisSpeeds = getChassisSpeeds()
     return MetersPerSecond.of(
-        hypot(
-            chassisSpeeds.vxMetersPerSecond,
-        chassisSpeeds.vyMetersPerSecond
-        )
-    ) > SwerveConstants.movingThreshold
-}
+            hypot(
+                chassisSpeeds.vxMetersPerSecond,
+                chassisSpeeds.vyMetersPerSecond
+            )
+        ) > SwerveConstants.movingThreshold
+    }
 }
 

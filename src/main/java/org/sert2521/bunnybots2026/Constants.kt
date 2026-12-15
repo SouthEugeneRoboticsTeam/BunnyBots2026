@@ -1,6 +1,7 @@
 package org.sert2521.bunnybots2026
 
 import edu.wpi.first.math.trajectory.TrapezoidProfile
+import edu.wpi.first.units.Units.Amps
 import edu.wpi.first.units.Units.Degrees
 import edu.wpi.first.units.Units.Rotations
 import org.opencv.video.TrackerDaSiamRPN_Params
@@ -63,9 +64,9 @@ object PIDFFConstants {
     const val ELEVATOR_V = 1.0
     const val ELEVATOR_G = 1.0
     val ELEVATOR_TRAPEZOIDAL_CONSTRAINTS = TrapezoidProfile.Constraints(0.0,0.0)
-    const val ARM_P = 1.0
-    const val ARM_I = 1.0
-    const val ARM_D = 1.0
+    const val ARM_P = 0.0
+    const val ARM_I = 0.0
+    const val ARM_D = 0.0
 }
 
 object ElevatorConstants {
@@ -88,21 +89,23 @@ object ArmConstants {
             12.0 / 60.0 // maybe swap if arm broken
         ))
 
-    val stowPositionWrist = Rotations.of(3.0) - Degrees.of(0.0)
-    val uprightPositionWrist = Rotations.of(-3.0) - Degrees.of(0.0)
-    val tippedPositionWrist = Rotations.of(10.0) - Degrees.of(0.0)
-    val releasePositionWrist = Rotations.of(-10.0) - Degrees.of(0.0)
+    val stowPositionWrist = Rotations.of(0.01) - Degrees.of(0.0)
+    val uprightPositionWrist = Rotations.of(0.028) - Degrees.of(0.0)
+    val tippedPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
+    val releasePositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
 
-    val stowPositionBase = Rotations.of(3.0) - Degrees.of(0.0)
-    val deployPositionBase = Rotations.of(3.0) - Degrees.of(0.0)
+    val stowPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
+    val deployPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
 
-    const val WristP = 0.5
+    const val WristP = 0.1
     const val WristI = 0.0
-    const val WristD = 0.1
+    const val WristD = 0.0
 
     const val WRIST_ABSOLUTE_ENCODER_GEARING = 1.0
 
-    val wristOffset = Degrees.of(0.0)
+    val wristOffset = Rotations.of(0.010)
+    const val REZERO_SPEED = 0.0
+    val reZeroThreshold = Amps.of(0.0)
 }
 
 object IntakeConstants {
@@ -112,10 +115,10 @@ object IntakeConstants {
             24.0 / 75.0
         ))
 
-    val closedPosition = Rotations.of(-10.0) - Degrees.of(0.0)
-    val openPosition = Rotations.of(10.0) - Degrees.of(0.0)
+    val closedPosition = Rotations.of(-1.0) - Degrees.of(0.0)
+    val openPosition = Rotations.of(1.0) - Degrees.of(0.0)
 
-    const val IntakeP = 1.0
+    const val IntakeP = 0.0
     const val IntakeI = 0.0
-    const val IntakeD = 1.0
+    const val IntakeD = 0.0
 }
