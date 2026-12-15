@@ -30,6 +30,7 @@ object Arm : SubsystemBase() {
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Arm Motor Base", TelemetryConstants.ArmTelemetry)
             .withMotorInverted(false)
+            .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
 
     private val motorWristConfig =
         SmartMotorControllerConfig(this)
@@ -38,6 +39,7 @@ object Arm : SubsystemBase() {
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Arm Motor Wrist", TelemetryConstants.ArmTelemetry)
             .withMotorInverted(false)
+            .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
 
 
     private val armBaseSMC = SparkWrapper(

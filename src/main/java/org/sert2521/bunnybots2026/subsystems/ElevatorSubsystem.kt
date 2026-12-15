@@ -30,7 +30,7 @@ object ElevatorSubsystem : SubsystemBase() {
                 )
             )
             .withGearing(ElevatorConstants.elevatorGearing)
-            .withIdleMode(SmartMotorControllerConfig.MotorMode.COAST)
+            .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Elevator Motor Left", TelemetryConstants.ElevatorTelemetry)
             .withMotorInverted(false)

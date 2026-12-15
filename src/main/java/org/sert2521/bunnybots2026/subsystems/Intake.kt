@@ -23,6 +23,7 @@ object Intake : SubsystemBase() {
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Intake Motor", TelemetryConstants.IntakeTelemetry)
             .withMotorInverted(false)
+            .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
 
 
     private val intakeSMC = SparkWrapper(
