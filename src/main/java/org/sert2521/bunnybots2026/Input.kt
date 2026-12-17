@@ -10,8 +10,6 @@ import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.Commands.runOnce
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
-import org.sert2521.bunnybots2026.commands.JoystickDriveLineAssist
-import org.sert2521.bunnybots2026.commands.JoystickDriveRotationAlign
 import org.sert2521.bunnybots2026.subsystems.Arm
 import org.sert2521.bunnybots2026.subsystems.ElevatorSubsystem
 import org.sert2521.bunnybots2026.subsystems.Intake
@@ -32,7 +30,7 @@ object Input {
     private val lineAssist = driverController.a()
     private val robotOriented = driverController.rightBumper()
 
-    private val resetRotOffset = driverController.povLeft()
+    private val resetRotOffset = driverController.y()
     private val resetRotReal = driverController.povRight()
     private var rotationOffset = Rotation2d.kZero
 
@@ -77,15 +75,15 @@ object Input {
 //        lineAssist.whileTrue(JoystickDriveLineAssist({ ZoneUtil.getDriverAssistLine().`in`(Meters) }, ZoneUtil::getDriverAssistRotation))
 
         // Rotation Estimation
-        resetRotReal.onTrue(runOnce({
-            if (DriverStation.getAlliance().getOrElse { DriverStation.Alliance.Blue } == DriverStation.Alliance.Red) {
-                rotationOffset = Rotation2d.k180deg
-                Drivetrain.setRotation(Rotation2d.k180deg)
-            } else {
-                rotationOffset = Rotation2d.kZero
-                Drivetrain.setRotation(Rotation2d.kZero)
-            }
-        }))
+//        resetRotReal.onTrue(runOnce({
+//            if (DriverStation.getAlliance().getOrElse { DriverStation.Alliance.Blue } == DriverStation.Alliance.Red) {
+//                rotationOffset = Rotation2d.k180deg
+//                Drivetrain.setRotation(Rotation2d.k180deg)
+//            } else {
+//                rotationOffset = Rotation2d.kZero
+//                Drivetrain.setRotation(Rotation2d.kZero)
+//            }
+//        }))
 
         resetRotOffset.onTrue(runOnce({
             rotationOffset = Drivetrain.getPose().rotation

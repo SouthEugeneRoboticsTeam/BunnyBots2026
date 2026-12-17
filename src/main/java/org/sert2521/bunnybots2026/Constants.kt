@@ -22,7 +22,7 @@ object OperatorConstants {
 }
 
 object TelemetryConstants {
-    private val regularTelemetry = SmartMotorControllerTelemetryConfig()
+    private val regularTelemetry = { SmartMotorControllerTelemetryConfig()
         .withNetworkTables(true)
         .withTemperature()
         .withMechanismPosition()
@@ -30,14 +30,14 @@ object TelemetryConstants {
         .withStatorCurrent()
         .withOutputVoltage()
         .withSetpointPosition()
-        .withSetpointVelocity()
+        .withSetpointVelocity() }
 
     private val noTelemetry = SmartMotorControllerTelemetryConfig()
         .withNetworkTables(false)
 
-    val ElevatorTelemetry = regularTelemetry
-    val ArmTelemetry = regularTelemetry
-    val IntakeTelemetry = regularTelemetry
+    val ElevatorTelemetry = regularTelemetry()
+    val ArmTelemetry = regularTelemetry()
+    val IntakeTelemetry = regularTelemetry()
     val DrivetrainDriveTelemetry = regularTelemetry
     val DrivetrainAngleTelemetry = regularTelemetry
 

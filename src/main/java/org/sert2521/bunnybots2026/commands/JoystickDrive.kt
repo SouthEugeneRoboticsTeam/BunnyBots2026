@@ -20,7 +20,7 @@ import kotlin.math.sin
 class JoystickDrive (val fieldOriented: BooleanSupplier) : Command() {
     companion object {
     val rateLimiter = SlewRateLimiter(1.0 / SwerveConstants.timeToFullSpeed.`in`(Seconds),
-        -9999999999.9, 0.0)
+        -1.0 / SwerveConstants.timeToZeroSpeed.`in`(Seconds), 0.0)
 }
 
     private var targetChassisSpeeds = ChassisSpeeds()
@@ -35,7 +35,7 @@ class JoystickDrive (val fieldOriented: BooleanSupplier) : Command() {
 
     override fun execute() {
         val theta = atan2(Input.getLeftY(), Input.getLeftX())
-        val mag = MathUtil.applyDeadband(hypot(Input.getLeftY(), Input.getLeftX()), 0.2)
+        val mag = MathUtil.applyDeadband(hypot(Input.getLeftY(), Input.getLeftX()), 0.3)
         val ratedMag = rateLimiter.calculate(min(mag.pow(3), Input.maxSpeed()))
 
         targetChassisSpeeds = ChassisSpeeds(
@@ -43,7 +43,7 @@ class JoystickDrive (val fieldOriented: BooleanSupplier) : Command() {
             cos(theta) * SwerveConstants.DRIVE_SPEED * ratedMag,
             Input.getRightRot().pow(3) * SwerveConstants.ROT_SPEED
         )
-
+        println("JoystickDrive Active")
 
         Drivetrain.driveRobotRelative(
             if (fieldOriented.asBoolean) {

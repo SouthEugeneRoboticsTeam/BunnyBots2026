@@ -28,6 +28,7 @@ import limelight.networktables.Orientation3d
 import org.sert2521.bunnybots2026.Input
 import org.sert2521.bunnybots2026.TelemetryConstants
 import org.sert2521.bunnybots2026.commands.JoystickDrive
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 
@@ -54,20 +55,22 @@ object Drivetrain : SubsystemBase() {
                 ), SmartMotorController.ClosedLoopControllerSlot.SLOT_1
             )
             .withClosedLoopController(SwerveConstants.DRIVE_P, SwerveConstants.DRIVE_I, SwerveConstants.DRIVE_D, SmartMotorController.ClosedLoopControllerSlot.SLOT_0)
-            .withClosedLoopController(0.1, 0.0, 0.0, SmartMotorController.ClosedLoopControllerSlot.SLOT_1)
+            .withClosedLoopController(0.0, 0.0, 0.0, SmartMotorController.ClosedLoopControllerSlot.SLOT_1)
             .withGearing(SwerveConstants.driveGearing)
             .withOpenLoopRampRate(Seconds.of(0.05))
             .withClosedLoopRampRate(Seconds.of(0.0))
             .withMotorInverted(true)
             .withStatorCurrentLimit(SwerveConstants.driveCurrentLimit)
-            .withTelemetry("$moduleName Drive Motor", TelemetryConstants.DrivetrainDriveTelemetry)
+            .withTelemetry("$moduleName Drive Motor", TelemetryConstants.DrivetrainDriveTelemetry())
 
         val angleConfig = SmartMotorControllerConfig(this)
             .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
             .withGearing(SwerveConstants.angleGearing)
+            .withStatorCurrentLimit(SwerveConstants.angleCurrentLimit)
             .withClosedLoopController(SwerveConstants.ANGLE_P, 0.0, SwerveConstants.ANGLE_D)
+            .withContinuousWrapping(-Radians.of(PI),Radians.of(PI))
             .withMotorInverted(true)
-            .withTelemetry("$moduleName Angle Motor", TelemetryConstants.DrivetrainAngleTelemetry)
+            .withTelemetry("$moduleName Angle Motor", TelemetryConstants.DrivetrainAngleTelemetry())
 
         val driveSMC = SparkWrapper(driveMotor, DCMotor.getNEO(1), driveConfig)
         val angleSMC = SparkWrapper(angleMotor, DCMotor.getNEO(1), angleConfig)
@@ -98,8 +101,8 @@ object Drivetrain : SubsystemBase() {
 
     private var driveOpenLoop = false
 
-    private val gyroConfig = MountPoseConfigs().withMountPoseRoll(Degrees.of(-0.4267374873161316))
-        .withMountPoseYaw(Degrees.of(178.08946228027344)).withMountPosePitch(Degrees.of(-0.06843218952417374))
+    private val gyroConfig = MountPoseConfigs().withMountPoseRoll(Degrees.of(0.0))
+        .withMountPoseYaw(Degrees.of(0.0)).withMountPosePitch(Degrees.of(0.0))
      val gyro = Pigeon2(13)
      val gyroYaw = gyro.yaw.asSupplier()
      val gyroPitch = gyro.pitch.asSupplier()
@@ -118,7 +121,7 @@ object Drivetrain : SubsystemBase() {
         Pose2d(Translation2d.kZero, Rotation2d(gyroYaw.get()))
     )
 
- private val limelight = Limelight("limelight-green")
+    private val limelight = Limelight("limelight-green")
 
     val limelightPoseEstimatorMT2 =
       limelight.createPoseEstimator(LimelightPoseEstimator.EstimationMode.MEGATAG2)
@@ -131,11 +134,18 @@ object Drivetrain : SubsystemBase() {
 
         defaultCommand = JoystickDrive(Input::getFieldOriented)
 
-        gyro.configurator.apply(gyroConfig)
+        gyro.configurator.apply(gyroConfig) 
         poseEstimator.setVisionMeasurementStdDevs(VisionConstants.visionStdv)
+
+        modules.forEach { it.setupTelemetry(it.name) }
+
+        DogLog.log("Raw Angle", modules[3].rawAbsoluteEncoderAngle)
 
         DogLog.log("Drivetrain/SwerveModuleStates/Setpoints", Array(4) { SwerveModuleState() })
         DogLog.log("Drivetrain/SwerveModuleStates/Optimized Setpoints", Array(4) { SwerveModuleState() })
+        for(x in 0..3){
+            println(modules[x].name)
+        }
     }
 
     override fun periodic() {
@@ -144,9 +154,9 @@ object Drivetrain : SubsystemBase() {
 
         updatePoseEstimator()
 
-        if (!fed) {
-            driveRobotRelative(ChassisSpeeds())
-        }
+//        if (!fed) {
+//            driveRobotRelative(ChassisSpeeds())
+//        }
 
     fed = false
 
@@ -179,7 +189,7 @@ fun driveRobotRelative(speeds: ChassisSpeeds) {
     fed = true
 
     val discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02)
-    DogLog.log("Drivetrain/ChassisSpeeds/Setponts", speeds)
+    DogLog.log("Drivetrain/ChassisSpeeds/Setpoints", speeds)
     DogLog.log(
         "Drivetrain/ChassisSpeeds/Setpoint Drive Speed",
         hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond)
@@ -282,8 +292,8 @@ fun rotationTo(other: Translation2d): Rotation2d {
     return Rotation2d(atan2(other.y - driveTranslation.y, other.x - driveTranslation.x))
 }
 
-fun distanceTo(translatio2d: Translation2d): Distance {
-    return Meters.of(getPose().translation.getDistance(translatio2d))
+fun distanceTo(translation2d: Translation2d): Distance {
+    return Meters.of(getPose().translation.getDistance(translation2d))
 }
 
 fun rotationTOClosestTranslation(vararg translations: Translation2d): Rotation2d {
@@ -309,11 +319,11 @@ fun distanceToClosest(vararg translations: Translation2d): Distance {
 fun getIsMoving(): Boolean {
     val chassisSpeeds = getChassisSpeeds()
     return MetersPerSecond.of(
-            hypot(
-                chassisSpeeds.vxMetersPerSecond,
-                chassisSpeeds.vyMetersPerSecond
-            )
-        ) > SwerveConstants.movingThreshold
+        hypot(
+            chassisSpeeds.vxMetersPerSecond,
+            chassisSpeeds.vyMetersPerSecond
+        )
+    ) > SwerveConstants.movingThreshold
     }
 }
 

@@ -8,6 +8,7 @@ import edu.wpi.first.math.filter.Debouncer
 import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.units.Units
 import edu.wpi.first.units.Units.Rotations
+import com.revrobotics.AbsoluteEncoder
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.SubsystemBase
@@ -43,6 +44,7 @@ object Arm : SubsystemBase() {
             .withTelemetry("Arm Motor Wrist", TelemetryConstants.ArmTelemetry)
             .withMotorInverted(false)
             .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
+
 
 
     private val armBaseSMC = SparkWrapper(
@@ -93,20 +95,20 @@ object Arm : SubsystemBase() {
 //deploy arm should run to start every match (or every tele-op)
     fun deployArm() : Command {
         return runOnce{
-            setpointBase = ArmConstants.deployPositionBase
+            //setpointBase = ArmConstants.deployPositionBase
         }
     }
 
     fun stowArm() : Command {
         return runOnce{
-            setpointBase = ArmConstants.stowPositionBase
+            //setpointBase = ArmConstants.stowPositionBase
         }
     }
 
     fun grabUprightCone() : Command {
         return runOnce{
             rezero = false
-            setpointWrist = ArmConstants.uprightPositionWrist
+            //setpointWrist = ArmConstants.uprightPositionWrist
         }
     }
 
@@ -125,7 +127,7 @@ object Arm : SubsystemBase() {
     }
 
     fun reZero(): Command {
-        return runOnce {
+        return Commands.none()/*runOnce {
             rezero = true
             armWristSMC.dutyCycle = ArmConstants.REZERO_SPEED
             currentDebouncer.calculate(false)
@@ -142,6 +144,6 @@ object Arm : SubsystemBase() {
             }
         ).andThen(
             grabUprightCone()
-        )
+        )*/
     }
 }
