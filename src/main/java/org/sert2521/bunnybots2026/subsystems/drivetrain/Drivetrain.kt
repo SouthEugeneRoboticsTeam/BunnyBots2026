@@ -130,6 +130,10 @@ object Drivetrain : SubsystemBase() {
      val field = Field2d()
 
     init {
+        for (i in 0..3){
+            println(modules[i].name)
+        }
+
         SmartDashboard.putData(field)
 
         defaultCommand = JoystickDrive(Input::getFieldOriented)

@@ -5,6 +5,7 @@ import edu.wpi.first.units.Units.Amps
 import edu.wpi.first.units.Units.Degrees
 import edu.wpi.first.units.Units.Rotations
 import org.opencv.video.TrackerDaSiamRPN_Params
+import org.sert2521.bunnybots2026.TelemetryConstants.regularTelemetry
 //import org.sert2521.bunnybots2026.subsystems.drivetrain.Drivetrain
 import yams.gearing.GearBox
 import yams.gearing.MechanismGearing
@@ -30,7 +31,8 @@ object TelemetryConstants {
         .withStatorCurrent()
         .withOutputVoltage()
         .withSetpointPosition()
-        .withSetpointVelocity() }
+        .withSetpointVelocity()
+    }
 
     private val noTelemetry = SmartMotorControllerTelemetryConfig()
         .withNetworkTables(false)
@@ -57,12 +59,12 @@ object ElectronicIDs {
 }
 
 object PIDFFConstants {
-    const val ELEVATOR_P = 1.0
-    const val ELEVATOR_I = 1.0
-    const val ELEVATOR_D = 1.0
-    const val ELEVATOR_S = 1.0
-    const val ELEVATOR_V = 1.0
-    const val ELEVATOR_G = 1.0
+    const val ELEVATOR_P = 0.0
+    const val ELEVATOR_I = 0.0
+    const val ELEVATOR_D = 0.0
+    const val ELEVATOR_S = 0.0
+    const val ELEVATOR_V = 0.0
+    const val ELEVATOR_G = 0.0
     val ELEVATOR_TRAPEZOIDAL_CONSTRAINTS = TrapezoidProfile.Constraints(0.0,0.0)
     const val ARM_P = 0.0
     const val ARM_I = 0.0
@@ -76,10 +78,10 @@ object ElevatorConstants {
             22.0 / 22.0
         ))
 
-    const val stowPosition = 1.0
-    const val levelOneElevator = 2.0
-    const val levelTwoElevator = 3.0
-    const val levelThreeElevator = 4.0
+    const val stowPosition = 0.0
+    const val levelOneElevator = 0.0
+    const val levelTwoElevator = 0.0
+    const val levelThreeElevator = 0.0
 }
 
 object ArmConstants {
@@ -89,23 +91,23 @@ object ArmConstants {
             12.0 / 60.0 // maybe swap if arm broken
         ))
 
-    val stowPositionWrist = Rotations.of(0.01) - Degrees.of(0.0)
-    val uprightPositionWrist = Rotations.of(0.028) - Degrees.of(0.0)
-    val tippedPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
-    val releasePositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
+    val stowPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
+    val uprightPositionWrist = Rotations.of(-3.0) - Degrees.of(0.0)
+    val tippedPositionWrist = Rotations.of(10.0) - Degrees.of(0.0)
+    val releasePositionWrist = Rotations.of(-10.0) - Degrees.of(0.0)
 
     val stowPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
     val deployPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
 
-    const val WristP = 0.1
+    const val WristP = 0.5
     const val WristI = 0.0
-    const val WristD = 0.0
+    const val WristD = 0.1
 
     const val WRIST_ABSOLUTE_ENCODER_GEARING = 1.0
 
     val wristOffset = Rotations.of(0.010)
     const val REZERO_SPEED = 0.0
-    val reZeroThreshold = Amps.of(0.0)
+    val reZeroThreshold = Amps.of(20.0)
 }
 
 object IntakeConstants {

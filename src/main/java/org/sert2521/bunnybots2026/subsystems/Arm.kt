@@ -9,6 +9,7 @@ import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.units.Units
 import edu.wpi.first.units.Units.Rotations
 import com.revrobotics.AbsoluteEncoder
+import com.revrobotics.encoder.SplineEncoder
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.Commands
 import edu.wpi.first.wpilibj2.command.SubsystemBase
@@ -24,8 +25,8 @@ object Arm : SubsystemBase() {
 
     private val motorArmBase = SparkMax(ElectronicIDs.ARM_MOTOR_BASE_ID, SparkLowLevel.MotorType.kBrushless)
     private val motorWrist = SparkMax(ElectronicIDs.ARM_MOTOR_WRIST_ID, SparkLowLevel.MotorType.kBrushless)
-    private val absoluteEncoder = CANcoder(ElectronicIDs.WRIST_ABSOLUTE_ENCODER_ID)
-    private val absolutePosition = absoluteEncoder.position.asSupplier()
+    private val absoluteEncoder = SplineEncoder(ElectronicIDs.WRIST_ABSOLUTE_ENCODER_ID)
+    private val absolutePosition = { Rotations.of(absoluteEncoder.position) }
 
     private val motorBaseConfig =
         SmartMotorControllerConfig(this)
@@ -72,13 +73,13 @@ object Arm : SubsystemBase() {
 
     override fun periodic() {
         armBaseSMC.setPosition(setpointBase)
-        armWristSMC.setEncoderPosition((absolutePosition.get() + ArmConstants.wristOffset))
+        armWristSMC.setEncoderPosition((absolutePosition() + ArmConstants.wristOffset))
         armBaseSMC.updateTelemetry()
         armWristSMC.updateTelemetry()
-        DogLog.log("Absolute Encoder", absolutePosition.get())
+        DogLog.log("Absolute Encoder", absolutePosition())
         DogLog.log(
             "Absolute Encoder with gearing",
-            absolutePosition.get()
+            absolutePosition()
         )
         if (!rezero) {
             armWristSMC.setPosition(setpointWrist)
@@ -101,14 +102,14 @@ object Arm : SubsystemBase() {
 
     fun stowArm() : Command {
         return runOnce{
-            //setpointBase = ArmConstants.stowPositionBase
+            setpointBase = ArmConstants.stowPositionBase
         }
     }
 
     fun grabUprightCone() : Command {
         return runOnce{
             rezero = false
-            //setpointWrist = ArmConstants.uprightPositionWrist
+            setpointWrist = ArmConstants.uprightPositionWrist
         }
     }
 
@@ -127,7 +128,7 @@ object Arm : SubsystemBase() {
     }
 
     fun reZero(): Command {
-        return Commands.none()/*runOnce {
+        return runOnce {
             rezero = true
             armWristSMC.dutyCycle = ArmConstants.REZERO_SPEED
             currentDebouncer.calculate(false)
@@ -144,6 +145,6 @@ object Arm : SubsystemBase() {
             }
         ).andThen(
             grabUprightCone()
-        )*/
+        )
     }
 }
