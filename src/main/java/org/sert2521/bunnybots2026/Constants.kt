@@ -117,8 +117,9 @@ object IntakeConstants {
             24.0 / 75.0
         ))
 
-    val closedPosition = Rotations.of(-1.0) - Degrees.of(0.0)
-    val openPosition = Rotations.of(1.0) - Degrees.of(0.0)
+    const val INTAKE_IN = 0.4
+    const val INTAKE_OUT = -0.4
+    const val INTAKE_DEFAULT = 0.1
 
     const val IntakeP = 0.0
     const val IntakeI = 0.0

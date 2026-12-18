@@ -6,10 +6,13 @@ import edu.wpi.first.math.system.plant.DCMotor
 import edu.wpi.first.units.Units
 import edu.wpi.first.wpilibj2.command.Command
 import edu.wpi.first.wpilibj2.command.Commands
+import edu.wpi.first.wpilibj2.command.Commands.runOnce
 import edu.wpi.first.wpilibj2.command.SubsystemBase
 import org.sert2521.bunnybots2026.ElectronicIDs
 import org.sert2521.bunnybots2026.IntakeConstants
 import org.sert2521.bunnybots2026.TelemetryConstants
+import org.sert2521.bunnybots2026.subsystems.Arm.runOnce
+import org.sert2521.bunnybots2026.subsystems.Intake.setIntakeMotor
 import yams.motorcontrollers.SmartMotorControllerConfig
 import yams.motorcontrollers.local.SparkWrapper
 import yams.telemetry.MechanismTelemetry
@@ -31,41 +34,43 @@ object Intake : SubsystemBase() {
         motorIntakeConfig
     )
 
-    var setpointIntake = IntakeConstants.closedPosition
     private val telemetry = MechanismTelemetry()
 
-    private var intakeIsOpen = false
 
     init {
         telemetry.setupTelemetry("Intake Motor", intakeSMC)
+        defaultCommand = default()
     }
 
     override fun periodic() {
-        intakeSMC.setPosition(setpointIntake)
         intakeSMC.updateTelemetry()
     }
 
-    fun open() : Command {
+    fun setIntakeMotor(dutyCycle: Double) {
+        intakeSMC.dutyCycle = dutyCycle
+    }
+
+    fun outtake(): Command {
         return runOnce {
-            setpointIntake = IntakeConstants.openPosition
-            intakeIsOpen = true
+            setIntakeMotor(IntakeConstants.INTAKE_OUT)
+        }.andThen(
+            Commands.idle()
+        )
+    }
+
+    fun intake(): Command {
+        return runOnce {
+            setIntakeMotor(IntakeConstants.INTAKE_IN)
+        }.andThen(
+            Commands.idle()
+        )
         }
     }
 
-    fun close() : Command {
+    fun default(): Command {
         return runOnce {
-            setpointIntake = IntakeConstants.closedPosition
-            intakeIsOpen = false
-        }
+            setIntakeMotor(IntakeConstants.INTAKE_DEFAULT)
+        }.andThen(
+            Commands.idle()
+        )
     }
-
-    fun toggle() : Command {
-        return runOnce{
-            Commands.either(
-                close(),
-                open(),
-                ::intakeIsOpen
-            )
-        }
-    }
-}

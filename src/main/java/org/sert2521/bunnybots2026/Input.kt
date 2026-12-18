@@ -39,7 +39,8 @@ object Input {
     private val levelTwo = gunnerController.button(8)
     private val levelThree = gunnerController.button(8)
 
-    private val claw = gunnerController.button(1)
+    private val intake = gunnerController.button(1)
+    private val outtake = gunnerController.button(2)
 
     private val wristUpright = gunnerController.button(5)
     private val wristTipped = gunnerController.button(6)
@@ -48,7 +49,8 @@ object Input {
 
     init {
         //intake and release
-        claw.onTrue(Intake.toggle())
+        intake.onTrue(Intake.intake())
+        outtake.onTrue(Intake.outtake())
 
          //Wrist presets
         wristUpright.onTrue(Arm.grabUprightCone())
