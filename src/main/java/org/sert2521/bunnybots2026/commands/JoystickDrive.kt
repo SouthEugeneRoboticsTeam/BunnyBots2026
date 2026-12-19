@@ -19,31 +19,37 @@ import kotlin.math.sin
 
 class JoystickDrive (val fieldOriented: BooleanSupplier) : Command() {
     companion object {
-    val rateLimiter = SlewRateLimiter(1.0 / SwerveConstants.timeToFullSpeed.`in`(Seconds),
-        -1.0 / SwerveConstants.timeToZeroSpeed.`in`(Seconds), 0.0)
-}
+        val rateLimiter = SlewRateLimiter(1.0 / SwerveConstants.timeToFullSpeed.`in`(Seconds),
+            -1.0 / SwerveConstants.timeToZeroSpeed.`in`(Seconds), 0.0)
+        val rateLimiterX = SlewRateLimiter(1.0 / SwerveConstants.timeToFullSpeedSingleDim.`in`(Seconds),
+            -1.0 / SwerveConstants.timeToZeroSpeedSingleDim.`in`(Seconds), 0.0)
+        val rateLimiterY = SlewRateLimiter(1.0 / SwerveConstants.timeToFullSpeedSingleDim.`in`(Seconds),
+            -1.0 / SwerveConstants.timeToZeroSpeedSingleDim.`in`(Seconds),0.0)
+    }
 
     private var targetChassisSpeeds = ChassisSpeeds()
 
 
     init {
         addRequirements(Drivetrain)
+        rateLimiterX.reset(0.0)
+        rateLimiterY.reset(0.0)
     }
 
     override fun initialize() {
     }
 
     override fun execute() {
-        val theta = atan2(Input.getLeftY(), Input.getLeftX())
-        val mag = MathUtil.applyDeadband(hypot(Input.getLeftY(), Input.getLeftX()), 0.3)
-        val ratedMag = rateLimiter.calculate(min(mag.pow(3), Input.maxSpeed()))
+        val x = rateLimiterX.calculate(MathUtil.applyDeadband(Input.getLeftX(), 0.2))
+        val y = rateLimiterY.calculate(MathUtil.applyDeadband(Input.getLeftY(), 0.2))
+        val theta = atan2(y, x)
+        val mag = hypot(x, y)
 
         targetChassisSpeeds = ChassisSpeeds(
-            sin(theta) * SwerveConstants.DRIVE_SPEED * ratedMag,
-            cos(theta) * SwerveConstants.DRIVE_SPEED * ratedMag,
+            sin(theta) * SwerveConstants.DRIVE_SPEED * mag,
+            cos(theta) * SwerveConstants.DRIVE_SPEED * mag,
             Input.getRightRot().pow(3) * SwerveConstants.ROT_SPEED
         )
-        println("JoystickDrive Active")
 
         Drivetrain.driveRobotRelative(
             if (fieldOriented.asBoolean) {

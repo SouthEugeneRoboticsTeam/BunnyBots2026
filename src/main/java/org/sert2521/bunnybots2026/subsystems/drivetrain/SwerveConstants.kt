@@ -11,6 +11,7 @@ import yams.gearing.MechanismGearing
 
 object SwerveConstants {
 
+    // Check SDS swerve for ratios
     val driveGearing = MechanismGearing(GearBox.fromReductionStages(6.75))
     val angleGearing = MechanismGearing(GearBox.fromReductionStages(150.0 / 7.0))
 
@@ -18,6 +19,7 @@ object SwerveConstants {
     const val WHEEL_COF = 1.54
 
     val moduleNames = arrayOf("Front Left", "Front Right", "Back Left", "Back Right")
+    // Module translations away from the origin of the robot/center of rotation (ask cad for numbers)
     val moduleTranslations = arrayOf(
         Translation2d(Units.Meters.of(0.276225), Units.Meters.of(0.276225)),
         Translation2d(Units.Meters.of(0.276225), -Units.Meters.of(0.276225)),
@@ -40,7 +42,7 @@ object SwerveConstants {
     const val DRIVE_S = 0.13
     const val DRIVE_A = 0.0
     const val DRIVE_V = 0.84630
-    val driveCurrentLimit = Units.Amps.of(60.0)
+    val driveCurrentLimit = Units.Amps.of(40.0)
 
 
     const val ANGLE_P = 8.0
@@ -70,6 +72,8 @@ object SwerveConstants {
     const val ROT_SPEED = 5.5
 
     val timeToFullSpeed = Seconds.of(2.0)
+    val timeToFullSpeedSingleDim = Seconds.of(2.0)
+    val timeToZeroSpeedSingleDim = Seconds.of(1.0)
     val timeToZeroSpeed = Seconds.of(1.5)
 }
 
