@@ -22,7 +22,7 @@ object Intake : SubsystemBase() {
             .withGearing(IntakeConstants.intakeGearing)
             .withStatorCurrentLimit(Units.Amps.of(40.0))
             .withTelemetry("Intake Motor", TelemetryConstants.IntakeTelemetry)
-            .withMotorInverted(false)
+            .withMotorInverted(true)
             .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
 
 
@@ -31,41 +31,42 @@ object Intake : SubsystemBase() {
         motorIntakeConfig
     )
 
-    var setpointIntake = IntakeConstants.closedPosition
     private val telemetry = MechanismTelemetry()
-
-    private var intakeIsOpen = false
 
     init {
         telemetry.setupTelemetry("Intake Motor", intakeSMC)
+        defaultCommand = default()
     }
 
     override fun periodic() {
-        intakeSMC.setPosition(setpointIntake)
         intakeSMC.updateTelemetry()
     }
 
-    fun open() : Command {
-        return runOnce {
-            setpointIntake = IntakeConstants.openPosition
-            intakeIsOpen = true
-        }
+    fun setIntakeMotor(dutyCycle: Double) {
+        intakeSMC.dutyCycle = dutyCycle
     }
 
-    fun close() : Command {
+    fun outtake(): Command {
         return runOnce {
-            setpointIntake = IntakeConstants.closedPosition
-            intakeIsOpen = false
-        }
+            setIntakeMotor(IntakeConstants.INTAKE_OUT)
+        }.andThen(
+            Commands.idle()
+        )
     }
 
-    fun toggle() : Command {
-        return runOnce{
-            Commands.either(
-                close(),
-                open(),
-                ::intakeIsOpen
-            )
-        }
+    fun intake(): Command {
+        return runOnce {
+            setIntakeMotor(IntakeConstants.INTAKE_IN)
+        }.andThen(
+            Commands.idle()
+        )
+    }
+
+    fun default(): Command {
+        return runOnce {
+            setIntakeMotor(IntakeConstants.INTAKE_DEFAULT)
+        }.andThen(
+            Commands.idle()
+        )
     }
 }

@@ -17,9 +17,12 @@ import org.sert2521.bunnybots2026.ArmConstants
 import org.sert2521.bunnybots2026.ElectronicIDs
 import org.sert2521.bunnybots2026.PIDFFConstants
 import org.sert2521.bunnybots2026.TelemetryConstants
+import org.sert2521.bunnybots2026.WristConstants
 import yams.motorcontrollers.SmartMotorControllerConfig
+import yams.motorcontrollers.SmartMotorControllerConfig.ControlMode
 import yams.motorcontrollers.local.SparkWrapper
 import yams.telemetry.MechanismTelemetry
+import java.awt.PageAttributes.PrintQualityType.HIGH
 
 object Arm : SubsystemBase() {
 
@@ -33,18 +36,19 @@ object Arm : SubsystemBase() {
             .withClosedLoopController(PIDFFConstants.ARM_P, PIDFFConstants.ARM_I, PIDFFConstants.ARM_D)
             .withGearing(ArmConstants.armGearing)
             .withStatorCurrentLimit(Units.Amps.of(40.0))
-            .withTelemetry("Arm Motor Base", TelemetryConstants.ArmTelemetry)
+            .withTelemetry("Arm Motor Base", TelemetryConstants.ArmTelemetry())
             .withMotorInverted(false)
             .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
 
     private val motorWristConfig =
         SmartMotorControllerConfig(this)
             .withClosedLoopController(ArmConstants.WristP, ArmConstants.WristI, ArmConstants.WristD)
-            .withGearing(ArmConstants.armGearing)
+            .withGearing(WristConstants.wristGearing)
             .withStatorCurrentLimit(Units.Amps.of(40.0))
-            .withTelemetry("Arm Motor Wrist", TelemetryConstants.ArmTelemetry)
-            .withMotorInverted(false)
+            .withTelemetry("Arm Motor Wrist", SmartMotorControllerConfig.TelemetryVerbosity.HIGH)
+            .withMotorInverted(true)
             .withIdleMode(SmartMotorControllerConfig.MotorMode.BRAKE)
+            .withControlMode(ControlMode.CLOSED_LOOP)
 
 
 
@@ -58,23 +62,25 @@ object Arm : SubsystemBase() {
         motorWristConfig
     )
 
+
     var setpointBase = ArmConstants.stowPositionBase
     var setpointWrist = ArmConstants.stowPositionWrist
     private var rezero = false
 
-    private val currentDebouncer = Debouncer(0.2, Debouncer.DebounceType.kRising)
+    private val currentDebouncer = Debouncer(0.5, Debouncer.DebounceType.kRising)
 
     private val telemetry = MechanismTelemetry()
 
     init {
         telemetry.setupTelemetry("Arm Base", armBaseSMC)
+
         telemetry.setupTelemetry("Arm Wrist", armWristSMC)
     }
 
     override fun periodic() {
-        armBaseSMC.setPosition(setpointBase)
+        armWristSMC.setPosition(setpointWrist)
         armWristSMC.setEncoderPosition((absolutePosition() + ArmConstants.wristOffset))
-        armBaseSMC.updateTelemetry()
+        armWristSMC.updateTelemetry()
         armWristSMC.updateTelemetry()
         DogLog.log("Absolute Encoder", absolutePosition())
         DogLog.log(
@@ -82,14 +88,14 @@ object Arm : SubsystemBase() {
             absolutePosition()
         )
         if (!rezero) {
-            armWristSMC.setPosition(setpointWrist)
+            armBaseSMC.setPosition(setpointBase)
         }
     }
 
     fun stow() : Command {
         return runOnce {
             setpointWrist = ArmConstants.stowPositionWrist
-            setpointBase = ArmConstants.stowPositionBase
+            //setpointBase = ArmConstants.stowPositionBase
         }
     }
 
@@ -124,23 +130,27 @@ object Arm : SubsystemBase() {
         return runOnce{
             rezero = false
             setpointWrist = ArmConstants.releasePositionWrist
+            println("releasing")
         }
     }
 
     fun reZero(): Command {
+        //return Commands.none()
+
         return runOnce {
+            println("rezero")
             rezero = true
-            armWristSMC.dutyCycle = ArmConstants.REZERO_SPEED
+            armBaseSMC.dutyCycle = ArmConstants.REZERO_SPEED
             currentDebouncer.calculate(false)
         }.andThen(
-            Commands.idle()
+            run{(println("reZero"))}
         ).until {
             currentDebouncer.calculate(
-                armWristSMC.statorCurrent > ArmConstants.reZeroThreshold
+                armBaseSMC.statorCurrent > ArmConstants.reZeroThreshold
             )
         }.andThen(
             runOnce {
-                armWristSMC.setEncoderPosition(Rotations.zero())
+                armBaseSMC.setEncoderPosition(Rotations.zero())
                 rezero = false
             }
         ).andThen(

@@ -11,6 +11,7 @@ import edu.wpi.first.wpilibj2.command.Commands.runOnce
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController
 import org.sert2521.bunnybots2026.subsystems.Arm
+import org.sert2521.bunnybots2026.subsystems.Arm.reZero
 import org.sert2521.bunnybots2026.subsystems.ElevatorSubsystem
 import org.sert2521.bunnybots2026.subsystems.Intake
 import org.sert2521.bunnybots2026.subsystems.drivetrain.Drivetrain
@@ -35,12 +36,15 @@ object Input {
     private var rotationOffset = Rotation2d.kZero
 
     /* Gunner */
-    private val levelOne = gunnerController.button(2)
-    private val levelTwo = gunnerController.button(8)
-    private val levelThree = gunnerController.button(8)
+    private val rezero = gunnerController.button(4)
+    private val levelOne = gunnerController.button(3)
+    private val levelTwo = gunnerController.button(9)
+    private val levelThree = gunnerController.button(10)
 
-    private val claw = gunnerController.button(1)
+    private val intake = gunnerController.button(1)
+    private val outtake = gunnerController.button(2)
 
+    private val wristStow = gunnerController.button(8)
     private val wristUpright = gunnerController.button(5)
     private val wristTipped = gunnerController.button(6)
     private val wristRelease = gunnerController.button(7)
@@ -48,12 +52,14 @@ object Input {
 
     init {
         //intake and release
-        claw.onTrue(Intake.toggle())
+        intake.whileTrue(Intake.intake())
+        outtake.whileTrue(Intake.outtake())
 
          //Wrist presets
         wristUpright.onTrue(Arm.grabUprightCone())
         wristTipped.onTrue(Arm.grabTippedCone())
-        wristRelease.onTrue(Arm.releaseCone())
+        wristRelease.onTrue(Commands.runOnce({println("pressed")}))
+        wristStow.onTrue(Arm.stow())
 
         // Elevator Presets
         levelOne.onTrue(ElevatorSubsystem.levelOne())
@@ -61,6 +67,7 @@ object Input {
         levelThree.onTrue(ElevatorSubsystem.levelThree())
 
         // Arm
+        rezero.whileTrue(Arm.reZero())
         setArm.onTrue(
             if(Arm.setpointBase == ArmConstants.stowPositionBase){
                 Arm.deployArm()

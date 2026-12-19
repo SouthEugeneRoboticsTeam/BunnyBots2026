@@ -38,7 +38,7 @@ object TelemetryConstants {
         .withNetworkTables(false)
 
     val ElevatorTelemetry = regularTelemetry()
-    val ArmTelemetry = regularTelemetry()
+    val ArmTelemetry = regularTelemetry
     val IntakeTelemetry = regularTelemetry()
     val DrivetrainDriveTelemetry = regularTelemetry
     val DrivetrainAngleTelemetry = regularTelemetry
@@ -74,8 +74,7 @@ object PIDFFConstants {
 object ElevatorConstants {
     val elevatorGearing = MechanismGearing(
         GearBox.fromReductionStages(
-            20.0,
-            22.0 / 22.0
+            20.0
         ))
 
     const val stowPosition = 0.0
@@ -84,29 +83,37 @@ object ElevatorConstants {
     const val levelThreeElevator = 0.0
 }
 
+object WristConstants {
+    val wristGearing = MechanismGearing(
+        GearBox.fromReductionStages(
+            20.0,
+            75.0 / 24.0
+        )
+    )
+}
 object ArmConstants {
     val armGearing = MechanismGearing(
         GearBox.fromReductionStages(
-            20.0,
-            12.0 / 60.0 // maybe swap if arm broken
+            125.0// maybe swap if arm broken
         ))
 
     val stowPositionWrist = Rotations.of(0.0) - Degrees.of(0.0)
-    val uprightPositionWrist = Rotations.of(-3.0) - Degrees.of(0.0)
-    val tippedPositionWrist = Rotations.of(10.0) - Degrees.of(0.0)
-    val releasePositionWrist = Rotations.of(-10.0) - Degrees.of(0.0)
+    val uprightPositionWrist = Rotations.of(0.111826) - Degrees.of(0.0)
+    val tippedPositionWrist = Rotations.of(-0.249155) - Degrees.of(0.0)
+    val releasePositionWrist = Rotations.of(-0.207041) - Degrees.of(0.0)
 
-    val stowPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
-    val deployPositionBase = Rotations.of(0.0) - Degrees.of(0.0)
 
-    const val WristP = 0.5
+    val stowPositionBase = Rotations.of(8.30945) - Degrees.of(0.0)//-8.785633 hard-stop
+    val deployPositionBase = Rotations.of(8.303498) - Degrees.of(0.0)
+
+    const val WristP = 4.0
     const val WristI = 0.0
-    const val WristD = 0.1
+    const val WristD = 0.0
 
     const val WRIST_ABSOLUTE_ENCODER_GEARING = 1.0
 
     val wristOffset = Rotations.of(0.010)
-    const val REZERO_SPEED = 0.0
+    const val REZERO_SPEED = -0.4
     val reZeroThreshold = Amps.of(20.0)
 }
 
@@ -117,8 +124,9 @@ object IntakeConstants {
             24.0 / 75.0
         ))
 
-    val closedPosition = Rotations.of(-1.0) - Degrees.of(0.0)
-    val openPosition = Rotations.of(1.0) - Degrees.of(0.0)
+    const val INTAKE_IN = 0.2
+    const val INTAKE_OUT = -0.2
+    const val INTAKE_DEFAULT = 0.0
 
     const val IntakeP = 0.0
     const val IntakeI = 0.0
